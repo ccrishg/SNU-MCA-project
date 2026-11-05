@@ -1,0 +1,103 @@
+# ---------- macOS ----------
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ---------- Editors / IDEs ----------
+.vscode/
+.idea/
+*.iml
+*.swp
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- ML artifacts ----------
+# Trained weights and logs: too big and regenerable. Keep the final
+# deployed models by force-adding them: git add -f models/model_int8.tflite
+*.ckpt
+*.pt
+*.pth
+*.h5
+*.pb
+*.onnx
+*.caffemodel
+checkpoints/
+runs/
+wandb/
+mlruns/
+logs/
+*.log
+
+# ---------- Datasets ----------
+# Raw and intermediate data stays out of git. Document how to obtain or
+# regenerate it in the README instead.
+data/raw/
+data/interim/
+*.csv.gz
+*.zip
+*.tar.gz
+*.npy
+*.npz
+*.tfrecord
+
+# ---------- LaTeX (paper/) ----------
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.bcf
+*.run.xml
+# Note: paper/*.pdf is intentionally NOT ignored, see comment in README.
+
+# ---------- Android ----------
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+local.properties
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---------- iOS / Xcode ----------
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.ipa
+*.dSYM.zip
+
+# ---------- Flutter / Node (in case) ----------
+.dart_tool/
+.packages
+node_modules/
+
+# ---------- Secrets ----------
+.env
+.env.local
+*.keystore
+*.jks
+secrets.json
