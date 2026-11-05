@@ -1,21 +1,28 @@
 # SNU-MCA-project
 
-Mini project for the MCA course at SNU: a mobile app that collects sensor data and runs
-on-device machine learning inference, including model optimization (pruning/quantization)
-with a before/after comparison of accuracy and latency.
+Mini project for the Mobile Computing and Its Applications course at SNU: a
+mobile app that collects sensor data and runs on-device machine learning
+inference, including model optimization (quantization) with a before/after
+comparison of accuracy and latency.
 
-**Status:** Milestone 1 — project proposal. Topic not decided yet.
+**Topic:** context-aware music. The app recognises *what the user is doing*
+(inertial activity) and *where the user is* (orientation-normalised magnetic
+place fingerprint) on-device, and plays music matched to that context.
+
+**Status:** Milestone 1 — project proposal submitted (2-page ACM sigconf paper).
 
 ## Repository
 
 | Path | Contents |
 |---|---|
+| `paper/` | Milestone 1 proposal: LaTeX source, bibliography, and compiled PDF |
 | `milestone1_preguntas.md` | Questionnaire used to gather the input for the proposal |
 
 ## Milestones
 
-- [ ] **M1** — Project proposal, 2-page ACM sigconf paper. Due Nov 7.
+- [x] **M1** — Project proposal, 2-page ACM sigconf paper. Due Nov 7.
 
 ## Team
 
-- Cristina (TBD: full names and roles)
+- Hugo Aguilar Perea — SNU ID 2026-81884
+- Cristina Huanca González — SNU ID 2026-81549

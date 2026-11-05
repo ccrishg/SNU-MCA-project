@@ -1,0 +1,255 @@
+%% Milestone 1 -- Project Proposal
+%% Mobile Computing and Its Applications (Fall 2026), CSE, Seoul National University
+%% Prof. Minhao Cui
+%% Template: ACM sigconf (acm-conference-proceedings-primary-article-template)
+%%
+%% LENGTH: the 2-page limit EXCLUDES references (per the project slides).
+%% Compile on Overleaf with the acmart class (default engine: pdfLaTeX).
+%%
+\documentclass[sigconf,nonacm]{acmart}
+
+%% ---- packages ----
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+%% Course proposal: drop the ACM reference strip / copyright block.
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+%% ======================================================================
+%% TITLE & AUTHORS
+%% ======================================================================
+\title{Context-Aware Music on the Phone: On-Device Dual-Sensor
+Recognition of Activity and Place with a Quantized Model}
+
+\author{Hugo Aguilar Perea}
+\affiliation{%
+  \institution{Seoul National University, Dept.\ of Computer Science and Engineering}
+  \city{Seoul}
+  \country{Republic of Korea}}
+\email{2026-81884}
+
+\author{Cristina Huanca Gonz\'alez}
+\affiliation{%
+  \institution{Seoul National University, Dept.\ of Computer Science and Engineering}
+  \city{Seoul}
+  \country{Republic of Korea}}
+\email{2026-81549}
+
+\renewcommand{\shortauthors}{Aguilar Perea and Huanca Gonz\'alez}
+
+\begin{abstract}
+People constantly change what they are doing and where they are, yet music
+apps still rely on manually curated playlists that ignore the listener's
+context. We propose a mobile application that automatically selects music from
+two complementary on-device signals: \emph{what the user is doing}, inferred
+from inertial sensors, and \emph{where the user is}, inferred from an
+orientation-normalised magnetic fingerprint of the surrounding space. Both
+classifiers run entirely on the phone, which keeps continuous motion and
+location data private, works offline, and reacts to context changes with low
+latency. Because inference is continuous, model efficiency matters: we will
+train each classifier, apply post-training \emph{quantization}, and report a
+measured before/after comparison of accuracy, inference latency, and model
+size. The result is a self-contained app that turns two classic mobile-sensing
+paradigms into a single, useful listening experience.
+\end{abstract}
+
+\keywords{mobile sensing, on-device machine learning, human activity
+recognition, magnetic fingerprinting, model quantization, Core~ML}
+
+\maketitle
+
+%% ======================================================================
+\section{Motivation}\label{sec:motivation}
+% RUBRIC: Motivation (3) + Course relevance (1)
+Choosing music is a manual chore. A listener who moves from a quiet library to
+a gym, then onto a crowded train, has to stop and re-pick a playlist every time
+their situation changes. Existing services personalise by \emph{taste} (genres,
+listening history) but are largely blind to the user's immediate physical
+\emph{context}: what they are doing and where they are. The result is friction
+precisely when the user's hands and attention are busy, while exercising,
+commuting, or studying.
+
+Our intended users are everyday listeners who move through recurring daily
+contexts. The value we offer is simple: after a one-time onboarding in which the
+user maps their own preferences to situations (``energetic music when I run'',
+``calm music in the library''), the app detects the situation and plays the
+matching music automatically, with no manual intervention.
+
+This must run \emph{on the device}. The two signals we rely on (continuous
+motion traces and the magnetic signature of the places a person visits) are
+exactly the kind of data users do not want streamed to a server: they reveal
+daily routine and location. On-device inference keeps this data on the phone,
+works without connectivity, reacts to context switches with low latency, and
+avoids the battery and bandwidth cost of streaming raw sensor data. This ties
+directly to the core topics of Mobile Computing and Its Applications: inertial
+human-activity recognition, orientation-normalised magnetic fingerprinting for
+location, on-device inference, and model optimisation for constrained hardware.
+
+%% ======================================================================
+\section{Related Work}\label{sec:related}
+% RUBRIC: Literature review (1)
+Inertial human-activity recognition (HAR) from phone accelerometers and
+gyroscopes is a mature line of work, from classical windowed features with
+shallow classifiers to compact 1D convolutional
+networks~\cite{anguita2013har,wisdm2011}. In parallel, indoor localisation
+without GPS has exploited the fact that building steel and machinery distort the
+Earth's magnetic field into a location-specific fingerprint that a phone's
+magnetometer can read~\cite{chung2011magnetic}. Making such models fit
+constrained mobile hardware is the subject of model-compression research:
+\emph{quantization} lowers numerical precision to cut size and latency, while
+\emph{pruning} removes weights or
+channels~\cite{jacob2018quant,han2015pruning}, a trade-off also covered in the
+course lectures~\cite{cui2026pruning}. Our proposal differs by \emph{fusing}
+both sensing paradigms (motion and magnetic place) inside a single on-device
+application, and by reporting a concrete before/after quantization study of the
+two resulting models rather than treating compression as an afterthought.
+
+%% ======================================================================
+\section{Proposed Design}\label{sec:design}
+% RUBRIC: feeds Illustrative figure (2) + Course relevance
+The system (Figure~\ref{fig:arch}) runs two independent classifiers on the
+phone and combines their outputs to pick music.
+
+\textbf{Activity classifier (inertial).} Fixed-length windows of accelerometer
+and gyroscope data are classified into five activities chosen so that each one
+maps onto a \emph{distinct} musical mood, rather than several activities
+collapsing to the same ``energetic'' category: \textit{sitting/still} (calm),
+\textit{walking} (relaxed), \textit{running} (high-energy),
+\textit{cycling} (steady groove), and \textit{in vehicle} (commute). These
+classes are also physically separable from the inertial signal: static,
+low-cadence periodic, high-cadence periodic, smooth pedalling without foot
+impacts, and low-frequency vehicle vibration without a step cadence.
+
+\textbf{Place classifier (magnetic).} The magnetometer alone is not usable
+directly, because its readings rotate with the phone. We therefore
+\emph{orientation-normalise} each magnetic vector: using the device orientation
+quaternion we build a rotation matrix $R$ and express the field in a fixed
+reference frame, $\mathbf{B}_{\text{fixed}} = R\,\mathbf{B}_{\text{device}}$.
+This makes the per-place fingerprint invariant to how the phone is held, leaving
+only the environment's distortion as signal. We target five recurring campus
+spaces with clearly different magnetic environments and musical moods:
+\textit{library reading room}, \textit{lecture hall}, \textit{gym},
+\textit{dining hall/cafeteria}, and \textit{underground parking}.
+
+\textbf{Context fusion and playback.} The predicted (activity, place) pair
+indexes the mood/playlist the user defined during onboarding; playback itself is
+kept deliberately simple (a local playlist mapped to each mood), so engineering
+effort stays on the sensing and the on-device models.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      box/.style={draw,rounded corners,align=center,inner sep=3pt,minimum height=7mm},
+      >={Stealth[length=1.6mm]}]
+    \node[box] (imu) {Accel.\ +\\Gyro.};
+    \node[box,below=3mm of imu] (mag) {Magnet.\ +\\Orient.};
+    \node[box,right=5mm of imu] (pa) {Window\\+ features};
+    \node[box,right=5mm of mag] (pb) {Orient.-norm.\\$R\,\mathbf{B}$ + feat.};
+    \node[box,right=5mm of pa] (ma) {Activity\\CNN};
+    \node[box,right=5mm of pb] (mb) {Place\\CNN};
+    \node[box,right=6mm of $(ma)!0.5!(mb)$] (fuse) {Context\\fusion};
+    \node[box,right=5mm of fuse] (music) {Music\\playback};
+    \draw[->] (imu)--(pa); \draw[->] (mag)--(pb);
+    \draw[->] (pa)--(ma);  \draw[->] (pb)--(mb);
+    \draw[->] (ma)--(fuse); \draw[->] (mb)--(fuse);
+    \draw[->] (fuse)--(music);
+    \begin{scope}[on background layer]
+      \node[draw,dashed,rounded corners,fit=(pa)(pb)(ma)(mb),
+            label=above:\scriptsize On-device (quantized Core~ML / TFLite)] {};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{System architecture. Two on-device classifiers (activity from
+  inertial data; place from an orientation-normalised magnetic fingerprint) feed
+  a context-fusion step that selects the music.}
+  \Description{Block diagram. Two sensor inputs on the left (accelerometer plus
+  gyroscope; magnetometer plus orientation) flow into two preprocessing blocks,
+  then into two convolutional neural networks (activity and place) that run
+  on-device after quantization. Both network outputs feed a context-fusion block,
+  which drives a music-playback block on the right.}
+  \label{fig:arch}
+\end{figure}
+
+%% ======================================================================
+\section{Prototype Implementation}\label{sec:impl}
+% RUBRIC: Implementation plan (2) -- tools, data, steps, team roles
+\textbf{Platform (two options).} Our primary plan is a native \emph{iOS} app in
+Swift/Xcode running on an iPhone~17 (iOS~26), with inference through Core~ML on
+the Neural Engine. As an alternative, if an \emph{Android} device can be
+provided for development, we will build the equivalent native Android app
+(Kotlin) with TensorFlow~Lite; the design above is platform-independent. Either
+way the deliverable is a real, installable mobile application (no App Store
+publishing required).
+
+\textbf{Models and tooling.} We train both classifiers in Python, export them to
+the on-device format, and apply post-training quantization
+(\texttt{coremltools} for Core~ML, or the TFLite converter for Android).
+
+\textbf{Data.} We collect our own labelled data with a sensor-logging app:
+continuous recordings per activity and per campus place, across multiple
+sessions and (for activity) multiple phone placements, so that evaluation can
+hold out whole sessions.
+
+\textbf{Steps.} (1) data collection; (2) training + baseline evaluation;
+(3) quantization of both models; (4) app integration and on-device
+visualization; (5) on-device measurement of accuracy and latency.
+
+\textbf{Team roles.} We work cooperatively on all parts; nominally, Hugo leads
+the inertial pipeline and on-device model integration, Cristina leads the
+magnetic pipeline and the UI/visualization, and both share data collection, the
+evaluation, and the write-up.
+
+%% ======================================================================
+\section{Evaluation Plan}\label{sec:eval}
+% RUBRIC: Evaluation plan (1)
+We evaluate with \emph{leave-one-session-out} (LOSO) cross-validation: whole
+recording sessions are held out for testing, avoiding the window-overlap leakage
+that an in-session random split would cause. Quality is reported as accuracy and
+macro-F1 with per-class confusion matrices. Efficiency is reported as on-device
+\texttt{predict()} latency (warm-up runs discarded, averaged over many
+repetitions) and model file size in MB. We measure every metric for both models
+\emph{before and after} quantization. Success means a
+large size and latency reduction at the cost of only a small macro-F1 drop
+(target: $\leq 2$ points).
+
+%% ======================================================================
+\section{Potential Challenges and Solutions}\label{sec:challenges}
+% RUBRIC: Challenges & solutions (3)
+\textbf{Limited self-collected data.} Few sessions can overfit; we mitigate by
+recording several sessions on different days and, if needed, light signal
+augmentation. \textbf{Placement variability (inertial).} Where the phone is
+carried changes the signal; we deliberately collect multiple placements and
+report the effect rather than hiding it. \textbf{Unstable magnetic fingerprint.}
+Moved metal furniture or people carrying metal shift a room's field; this is an
+inherent limit of magnetic fingerprinting (and a key difference from inertial
+sensing, which is immune to it), so we train across sessions and rely on the
+per-space vector distribution rather than a single reading. \textbf{Accuracy
+loss from quantization.} If INT8 drops accuracy too far, we fall back to float16
+or quantization-aware training. \textbf{On-device integration risk.} Exporting a
+trained model to Core~ML/TFLite can surface conversion issues late, so we
+validate the export path early on a tiny model before investing in the full
+pipeline.
+
+%% ======================================================================
+\section{Expected Outcomes}\label{sec:outcomes}
+% RUBRIC: feeds Motivation / Evaluation
+We expect to deliver a working mobile app that senses context and plays matching
+music fully on-device; a quantified before/after table showing that
+quantization cuts model size and latency with only a minor accuracy cost; and an
+honest comparison of where each sensor fails. Inertial sensing confuses
+activities with similar motion but ignores location, while magnetic sensing
+identifies places but is disturbed by moving metal, which is exactly why
+combining the two is worthwhile.
+
+%% ======================================================================
+%% References do NOT count toward the 2-page limit.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
