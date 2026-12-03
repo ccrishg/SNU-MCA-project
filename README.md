@@ -11,6 +11,8 @@ place fingerprint) on-device, and plays music matched to that context.
 
 **Status:** Milestone 1 — project proposal submitted (2-page ACM sigconf paper).
 
+**Plan de implementación (iOS):** [`docs/PLAN.md`](docs/PLAN.md) · grabaciones: [`docs/DATA_PROTOCOL.md`](docs/DATA_PROTOCOL.md) · prompts: [`docs/PROMPTS.md`](docs/PROMPTS.md)
+
 ## Repository
 
 | Path | Contents |
