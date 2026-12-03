@@ -90,3 +90,4 @@ ios/Config/Signing.local.xcconfig
 *.keystore
 *.jks
 secrets.json
+semantic-review/
