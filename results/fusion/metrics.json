@@ -1,0 +1,640 @@
+{
+  "note": "T10 fusion. REAL: place-only temporal metrics on the per-recording OOF sequences (each recording is one continuous single-place visit; no activity labels, no aligned activity+place, no `other` recorded). SYNTHETIC: joint activity+place routines are synthesised (seeded, deterministic) by concatenating real place OOF segments in a plausible campus order with `other` transition stretches, and drawing an aligned activity sequence from the SHL transition model. Joint accuracy/macro-F1 and detection delay on the joint track are therefore on SYNTHETIC routines; place metrics on the real routines are the real result. Co-occurrence C is a uniform Dirichlet(1) prior (no aligned data). Place models: fp32 only here (w8 place logits not cached by T9; the pipeline is variant-agnostic and would run w8 the same way). The human must confirm the synthetic-routine design and the uniform co-occurrence prior.",
+  "hop_s": 2.5,
+  "temperatures_fp32": {
+    "activity": 0.902627,
+    "place": 0.916477
+  },
+  "chosen": {
+    "kappa": 1.5,
+    "theta": 0.5,
+    "k": 4
+  },
+  "sweep_trials": [
+    {
+      "kappa": 0.5,
+      "theta": 0.5,
+      "k": 2,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.5,
+      "k": 3,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.5,
+      "k": 4,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 15.0
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.6,
+      "k": 2,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.6,
+      "k": 3,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.6,
+      "k": 4,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 6.735266604303087,
+      "delay_median_s": 15.0
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.7,
+      "k": 2,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.7,
+      "k": 3,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 4.041159962581852,
+      "delay_median_s": 13.75
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.7,
+      "k": 4,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 5.388213283442469,
+      "delay_median_s": 17.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.8,
+      "k": 2,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 6.735266604303087,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.8,
+      "k": 3,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 4.7146866230121605,
+      "delay_median_s": 15.0
+    },
+    {
+      "kappa": 0.5,
+      "theta": 0.8,
+      "k": 4,
+      "place_accuracy": 0.8568755846585594,
+      "spurious_per_hour": 4.7146866230121605,
+      "delay_median_s": 17.5
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.5,
+      "k": 2,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.5,
+      "k": 3,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 14.81758652946679,
+      "delay_median_s": 8.75
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.5,
+      "k": 4,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 10.776426566884938,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.6,
+      "k": 2,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.6,
+      "k": 3,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 12.123479887745557,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.6,
+      "k": 4,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 8.082319925163704,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.7,
+      "k": 2,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 12.123479887745557,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.7,
+      "k": 3,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.7,
+      "k": 4,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 8.082319925163704,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.8,
+      "k": 2,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 12.123479887745557,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.8,
+      "k": 3,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 9.429373246024321,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 1.0,
+      "theta": 0.8,
+      "k": 4,
+      "place_accuracy": 0.8900841908325537,
+      "spurious_per_hour": 8.082319925163704,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.5,
+      "k": 2,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 15.4911131898971,
+      "delay_median_s": 2.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.5,
+      "k": 3,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.5,
+      "k": 4,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 11.25
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.6,
+      "k": 2,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 15.4911131898971,
+      "delay_median_s": 2.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.6,
+      "k": 3,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.6,
+      "k": 4,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.7,
+      "k": 2,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 15.4911131898971,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.7,
+      "k": 3,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 8.75
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.7,
+      "k": 4,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.8,
+      "k": 2,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 15.4911131898971,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.8,
+      "k": 3,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 16.164639850327408,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 1.5,
+      "theta": 0.8,
+      "k": 4,
+      "place_accuracy": 0.8914873713751169,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 12.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.5,
+      "k": 2,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 18.185219831618333,
+      "delay_median_s": 2.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.5,
+      "k": 3,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 18.858746492048642,
+      "delay_median_s": 5.0
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.5,
+      "k": 4,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.6,
+      "k": 2,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 18.185219831618333,
+      "delay_median_s": 2.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.6,
+      "k": 3,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 17.511693171188025,
+      "delay_median_s": 6.25
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.6,
+      "k": 4,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 10.0
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.7,
+      "k": 2,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 18.185219831618333,
+      "delay_median_s": 2.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.7,
+      "k": 3,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 17.511693171188025,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.7,
+      "k": 4,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 11.25
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.8,
+      "k": 2,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 18.185219831618333,
+      "delay_median_s": 3.75
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.8,
+      "k": 3,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 14.81758652946679,
+      "delay_median_s": 7.5
+    },
+    {
+      "kappa": 2.0,
+      "theta": 0.8,
+      "k": 4,
+      "place_accuracy": 0.8872778297474275,
+      "spurious_per_hour": 13.470533208606174,
+      "delay_median_s": 11.25
+    }
+  ],
+  "real_place_only": {
+    "S0": {
+      "system": "S0",
+      "joint_accuracy": NaN,
+      "joint_macro_f1": NaN,
+      "place_accuracy": 0.781896551724138,
+      "place_macro_f1": 0.7758008764714363,
+      "spurious_switches_per_hour": 131.58620689655172,
+      "n_music_changes": 116,
+      "n_gate_fires": 118,
+      "detection_delay": {
+        "median_s": NaN,
+        "p90_s": NaN,
+        "n": 0,
+        "n_failed": 0
+      }
+    },
+    "S1": {
+      "system": "S1",
+      "joint_accuracy": NaN,
+      "joint_macro_f1": NaN,
+      "place_accuracy": 0.8008620689655173,
+      "place_macro_f1": 0.7967745570635565,
+      "spurious_switches_per_hour": 86.89655172413792,
+      "n_music_changes": 76,
+      "n_gate_fires": 78,
+      "detection_delay": {
+        "median_s": NaN,
+        "p90_s": NaN,
+        "n": 0,
+        "n_failed": 0
+      }
+    },
+    "S2": {
+      "system": "S2",
+      "joint_accuracy": NaN,
+      "joint_macro_f1": NaN,
+      "place_accuracy": 0.903448275862069,
+      "place_macro_f1": 0.9002110140267555,
+      "spurious_switches_per_hour": 16.137931034482758,
+      "n_music_changes": 18,
+      "n_gate_fires": 282,
+      "detection_delay": {
+        "median_s": NaN,
+        "p90_s": NaN,
+        "n": 0,
+        "n_failed": 0
+      }
+    },
+    "S3": {
+      "system": "S3",
+      "joint_accuracy": NaN,
+      "joint_macro_f1": NaN,
+      "place_accuracy": 0.8956896551724138,
+      "place_macro_f1": 0.8918896710976928,
+      "spurious_switches_per_hour": 18.620689655172413,
+      "n_music_changes": 20,
+      "n_gate_fires": 283,
+      "detection_delay": {
+        "median_s": NaN,
+        "p90_s": NaN,
+        "n": 0,
+        "n_failed": 0
+      }
+    }
+  },
+  "synthetic_joint": {
+    "S0": {
+      "system": "S0",
+      "joint_accuracy": 0.7815715622076708,
+      "joint_macro_f1": 0.7460551648817711,
+      "place_accuracy": 0.7820392890551918,
+      "place_macro_f1": 0.8228757090605328,
+      "spurious_switches_per_hour": 115.17305893358278,
+      "n_music_changes": 274,
+      "n_gate_fires": 274,
+      "detection_delay": {
+        "median_s": 0.0,
+        "p90_s": 0.0,
+        "n": 32,
+        "n_failed": 0
+      }
+    },
+    "S1": {
+      "system": "S1",
+      "joint_accuracy": 0.7703461178671656,
+      "joint_macro_f1": 0.467478360741929,
+      "place_accuracy": 0.7773620205799813,
+      "place_macro_f1": 0.7988474603010107,
+      "spurious_switches_per_hour": 80.14967259120674,
+      "n_music_changes": 188,
+      "n_gate_fires": 188,
+      "detection_delay": {
+        "median_s": 5.0,
+        "p90_s": 5.0,
+        "n": 32,
+        "n_failed": 0
+      }
+    },
+    "S2": {
+      "system": "S2",
+      "joint_accuracy": 0.8774555659494855,
+      "joint_macro_f1": 0.5842355463878172,
+      "place_accuracy": 0.8872778297474275,
+      "place_macro_f1": 0.8868893234964567,
+      "spurious_switches_per_hour": 10.776426566884938,
+      "n_music_changes": 54,
+      "n_gate_fires": 499,
+      "detection_delay": {
+        "median_s": 12.5,
+        "p90_s": 17.5,
+        "n": 32,
+        "n_failed": 0
+      }
+    },
+    "S3": {
+      "system": "S3",
+      "joint_accuracy": 0.8844714686623012,
+      "joint_macro_f1": 0.7151437487329714,
+      "place_accuracy": 0.8914873713751169,
+      "place_macro_f1": 0.9038811311427762,
+      "spurious_switches_per_hour": 13.470533208606174,
+      "n_music_changes": 57,
+      "n_gate_fires": 502,
+      "detection_delay": {
+        "median_s": 11.25,
+        "p90_s": 15.0,
+        "n": 32,
+        "n_failed": 0
+      }
+    }
+  },
+  "provenance": {
+    "activity_transition": [
+      [
+        0.9961878403559064,
+        0.0005864860990913306,
+        0.0002932430495456653,
+        0.002052701346819657,
+        0.0008797291486369959
+      ],
+      [
+        0.0026511121778892656,
+        0.995265871110912,
+        0.0005680954666905569,
+        0.0011361909333811137,
+        0.00037873031112703795
+      ],
+      [
+        0.0,
+        0.0018497101576616438,
+        0.997687862302923,
+        0.00046242753941541095,
+        0.0
+      ],
+      [
+        0.00087866315285412,
+        0.00117155087047216,
+        0.0,
+        0.9978033421178647,
+        0.00014644385880902
+      ],
+      [
+        0.0002776813494831387,
+        0.0004165220242247081,
+        0.0,
+        0.0,
+        0.9993057966262922
+      ]
+    ],
+    "activity_mean_dwell_s": [
+      654.5454545454545,
+      526.8292682926829,
+      1080.0,
+      1136.842105263158,
+      3600.0
+    ],
+    "activity_prior_pi_A": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "activity_prior_note": "pi_A is ~uniform because the T4 SHL cache is class-balanced (6 h/class); the q_A/pi_A emission ratio is thus un-reweighted for activity. Faithful to the balanced training set, not a bug.",
+    "activity_n_frames": 21600,
+    "place_transition_assumed": [
+      [
+        0.97,
+        0.0,
+        0.0,
+        0.0,
+        0.030000000000000027
+      ],
+      [
+        0.0,
+        0.97,
+        0.0,
+        0.0,
+        0.030000000000000027
+      ],
+      [
+        0.0,
+        0.0,
+        0.97,
+        0.0,
+        0.030000000000000027
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.97,
+        0.030000000000000027
+      ],
+      [
+        0.007500000000000007,
+        0.007500000000000007,
+        0.007500000000000007,
+        0.007500000000000007,
+        0.97
+      ]
+    ],
+    "place_stay_prob": 0.97,
+    "place_prior_pi_L": [
+      0.22703994537384775,
+      0.2919085011949471,
+      0.23386821440764768,
+      0.23728234892454764,
+      0.009900990099009901
+    ],
+    "cooccurrence": "uniform Dirichlet(alpha=1) - no aligned data (documented limitation)",
+    "still_place_eps": 0.001,
+    "hop_s": 2.5
+  },
+  "systems": {
+    "S0": "LUT over per-window argmax (M1 baseline)",
+    "S1": "k-window majority vote",
+    "S2": "uncalibrated HMM (T=1, kappa=1)",
+    "S3": "calibrated HMM + gate"
+  }
+}
