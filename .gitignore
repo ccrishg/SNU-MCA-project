@@ -84,6 +84,11 @@ DerivedData/
 # Per-developer signing (team id + bundle suffix). Share Signing.example.xcconfig instead.
 ios/Config/Signing.local.xcconfig
 
+# ---------- Swift Package Manager ----------
+.build/
+.swiftpm/
+Package.resolved
+
 # ---------- Secrets ----------
 .env
 .env.local

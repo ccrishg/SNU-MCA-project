@@ -1,0 +1,8 @@
+// Copy this file to Signing.local.xcconfig (gitignored) and fill in your own values.
+// Each teammate signs with their own free Personal Team, so the bundle id must be unique per team.
+//
+//   DEVELOPMENT_TEAM: your 10-char Apple Team ID (Xcode > Settings > Accounts > your team).
+//   BUNDLE_SUFFIX:    a short suffix to keep bundle ids distinct (e.g. your initials).
+
+DEVELOPMENT_TEAM = XXXXXXXXXX
+BUNDLE_SUFFIX = chg
