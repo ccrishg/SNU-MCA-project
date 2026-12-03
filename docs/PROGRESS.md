@@ -22,3 +22,4 @@ Si se cambia algo del plan, se apunta en "Desviaciones del plan", con el motivo.
   - Sin anotaciones (`Annotation.csv` vacío): las etiquetas salen del nombre del fichero y de `data/sessions.csv`.
   - No hay grabaciones de `other`, bus, `CAL` ni segunda ronda.
   - El iPhone B es un iPhone 17 con **iOS 26.6.1**, no iOS 27. El A es el iPhone 17 Pro con iOS 27.2.1.
+- 2026-12-04 00:10 | T3 | agent (Cristina) | full env (torch 2.7.0, coremltools 9.0) + PyTorch->Core ML smoke (`make smoke`, 4 variants), Makefile targets, data manifest (`make manifest`/`check-data`), docs/SETUP.md, .gitignore for iOS-only; `make shl` downloading SHL Hand in background | `make test` (9 passed), `make smoke` OK

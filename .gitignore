@@ -24,9 +24,14 @@ env/
 # ---------- Jupyter ----------
 .ipynb_checkpoints/
 
+# ---------- Python env ----------
+ml/.venv/
+.env
+
 # ---------- ML artifacts ----------
-# Trained weights and logs: too big and regenerable. Keep the final
-# deployed models by force-adding them: git add -f models/model_int8.tflite
+# Trained weights and logs: too big and regenerable. The deployed Core ML
+# models live under ios/ContextTunes/Resources/Models (tracked, small).
+# ml/artifacts/*.json and the Swift golden fixtures ARE tracked (see below).
 *.ckpt
 *.pt
 *.pth
@@ -70,30 +75,14 @@ data/interim/
 *.run.xml
 # Note: paper/*.pdf is intentionally NOT ignored, see comment in README.
 
-# ---------- Android ----------
-*.apk
-*.aab
-*.ap_
-*.dex
-*.class
-local.properties
-.gradle/
-build/
-captures/
-.externalNativeBuild/
-.cxx/
-
 # ---------- iOS / Xcode ----------
 xcuserdata/
 *.xcuserstate
 DerivedData/
 *.ipa
 *.dSYM.zip
-
-# ---------- Flutter / Node (in case) ----------
-.dart_tool/
-.packages
-node_modules/
+# Per-developer signing (team id + bundle suffix). Share Signing.example.xcconfig instead.
+ios/Config/Signing.local.xcconfig
 
 # ---------- Secrets ----------
 .env

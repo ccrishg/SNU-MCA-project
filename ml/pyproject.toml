@@ -7,6 +7,12 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "matplotlib>=3.8",
+    "torch==2.7.0",
+    "coremltools==9.0",
+    "scipy>=1.17.1",
+    "scikit-learn>=1.9.1",
+    "pyarrow>=26.0.1",
+    "remotezip>=0.12.6",
 ]
 
 [dependency-groups]
