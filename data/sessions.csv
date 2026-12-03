@@ -1,1 +1,11 @@
 recording_id,phone,person,date,start_local,route,round,room_detail,notes
+snucommons_sitting_A,A_iPhone17Pro,Cristina,2026-12-03,08:37:25,BIB-CLASE-CAFE-PARK,1,SNUcommons,clase sentado - movil en la mesa
+snu_commons_sentado_B,B_iPhone17,Hugo,2026-12-03,08:37:25,BIB-CLASE-CAFE-PARK,1,SNUcommons,clase sentado - movil en la mesa
+snucommons_walking_A,A_iPhone17Pro,Cristina,2026-12-03,08:43:14,BIB-CLASE-CAFE-PARK,1,SNUcommons,clase andando - movil en mano
+snu_commons_caminando_B,B_iPhone17,Hugo,2026-12-03,08:43:13,BIB-CLASE-CAFE-PARK,1,SNUcommons,clase andando - movil en mano
+cafe_hand_A,A_iPhone17Pro,Cristina,2026-12-03,08:49:27,BIB-CLASE-CAFE-PARK,1,cafeteria,cafeteria - movil en mano
+cafe_pocket_B,B_iPhone17,Hugo,2026-12-03,08:49:27,BIB-CLASE-CAFE-PARK,1,cafeteria,cafeteria - movil en bolsillo
+parking_pocket_A,A_iPhone17Pro,Cristina,2026-12-03,08:59:03,BIB-CLASE-CAFE-PARK,1,parking,parking - movil en bolsillo
+parking_hand_B,B_iPhone17,Hugo,2026-12-03,08:59:03,BIB-CLASE-CAFE-PARK,1,parking,parking - movil en mano
+library_7th_floor_A,A_iPhone17Pro,Cristina,2026-12-03,09:15:35,BIB-CLASE-CAFE-PARK,1,biblioteca 7a planta,biblioteca - movil en mano
+library_7th_floor_B,B_iPhone17,Hugo,2026-12-03,09:15:42,BIB-CLASE-CAFE-PARK,1,biblioteca 7a planta,biblioteca - movil en mano
