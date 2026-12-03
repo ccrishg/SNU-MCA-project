@@ -51,6 +51,9 @@ def test_ingest_real_recording_if_present():
     wins = build_place_windows([ing])
     assert wins["X"].shape[1:] == (3, 100)
     assert set(wins["place"].tolist()) == {"library"}
+    # group and visit_id are present so T9 can do leave-one-recording-out
+    assert "visit_id" in wins and "group" in wins
+    assert len(wins["group"]) == len(wins["X"]) == len(wins["visit_id"])
 
 
 def test_sessions_csv_loads():

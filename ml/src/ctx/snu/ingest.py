@@ -7,9 +7,16 @@ For each recording in `data/sessions.csv`:
 - resample everything to 50 Hz on a common grid;
 - compute the yaw-independent place fingerprint: B_v, B_h, |B| (at 10 Hz, per the plan);
 - trim `TRIM_S` at the start and end (the user enters/leaves the room);
-- save one parquet per session to data/interim/snu/<recording_id>.parquet;
-- write data/interim/snu/windows_place.npz with the place windows and their labels/groups;
-- write a summary and a PNG timeline per recording to results/snu/.
+- write data/interim/snu/windows_place.npz with the place windows [n,3,100] and their
+  place/group/phone/visit_id arrays (one group per recording, for leave-one-recording-out);
+- write a summary and a PNG timeline per recording, plus a calibration figure, to results/snu/.
+
+Data limits (the 2026-12-03 recordings are the only data; no re-recording):
+- one continuous visit per place per phone, so leave-one-recording-out measures mostly
+  cross-phone robustness on a fixed room, not cross-visit generalisation (upper bound for T9);
+- only 4 of the 5 place classes have data (no `other`); `lecture` has 4 recordings vs 2 each;
+- no annotations, so there is no in-recording activity/place timeline to splice into long
+  routines; the `routines` for fusion (T10) are the per-recording place sequences themselves.
 
 Labels: the place comes from `room_detail` (there are no annotations). The activity and the phone
 placement come from the `notes` column by keywords, as metadata only (no activity model is
@@ -91,7 +98,8 @@ def load_sessions(data_root: Path) -> list[Session]:
 def find_zip(data_root: Path, recording_id: str) -> Path | None:
     candidates = list(data_root.glob(f"{recording_id}-*.zip")) + list(data_root.glob(f"{recording_id}.zip"))
     candidates += list((data_root / "raw" / "sensorlogger").rglob(f"{recording_id}*.zip"))
-    return candidates[0] if candidates else None
+    # Deterministic: shortest path wins (exact match over a longer-suffixed sibling), then sorted.
+    return sorted(candidates, key=lambda p: (len(p.name), str(p)))[0] if candidates else None
 
 
 @dataclass
@@ -140,7 +148,7 @@ def ingest_one(zip_path: Path, session: Session) -> IngestedSession:
 def build_place_windows(sessions: list[IngestedSession]) -> dict[str, np.ndarray]:
     win = int(PLACE_WIN_S * PLACE_HZ)
     hop = int(PLACE_HOP_S * PLACE_HZ)
-    X, y, groups, phones = [], [], [], []
+    X, y, groups, phones, visits = [], [], [], [], []
     for s in sessions:
         wins = sliding_windows(s.place_feats, win, hop)  # [n, win, 3]
         if len(wins) == 0:
@@ -149,11 +157,13 @@ def build_place_windows(sessions: list[IngestedSession]) -> dict[str, np.ndarray
         y += [s.session.place] * len(wins)
         groups += [s.session.recording_id] * len(wins)
         phones += [s.session.phone] * len(wins)
+        visits += [s.session.recording_id] * len(wins)  # one visit == one recording in this dataset
     return {
         "X": np.concatenate(X, axis=0).astype(np.float32) if X else np.empty((0, 3, win), np.float32),
         "place": np.array(y),
         "group": np.array(groups),
         "phone": np.array(phones),
+        "visit_id": np.array(visits),
     }
 
 
@@ -183,16 +193,47 @@ def _timeline_png(s: IngestedSession, out: Path) -> Path:
     return out
 
 
+def _calibration_png(s: IngestedSession, out: Path) -> Path:
+    """Report figure: while turning on the spot, device-axis field swings but the yaw-invariant
+    fingerprint (B_v, B_h, |B|) stays flat. This is the evidence that the place features work."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    # Reconstruct device-axis B at the place grid rate by re-reading would be heavy; instead show
+    # the fingerprint and |ω| so the flat region during rotation is visible.
+    fig, axes = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+    for j, lab in enumerate(("B_v", "B_h", "|B|")):
+        axes[0].plot(s.place_t, s.place_feats[:, j], lw=0.9, label=lab)
+    axes[0].set_ylabel("µT")
+    axes[0].legend(loc="upper right", fontsize=8)
+    axes[0].set_title(f"{s.session.recording_id}: yaw-invariant fingerprint stays flat while turning")
+    axes[1].plot(s.t, np.linalg.norm(s.w, axis=1), lw=0.5, color="tab:red", label="|ω| (turning)")
+    axes[1].set_ylabel("rad/s")
+    axes[1].set_xlabel("s from start (after trimming)")
+    axes[1].legend(loc="upper right", fontsize=8)
+    fig.tight_layout()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=110)
+    plt.close(fig)
+    return out
+
+
 def run(plot: bool = True) -> dict:
     data_root = data_dir()
     sessions = load_sessions(data_root)
-    ingested, missing, skipped = [], [], []
+    ingested, missing, skipped, calibration = [], [], [], []
     for sess in sessions:
-        # CAL/PILOT son calibración (giro en un punto fijo), no son datos de ningún lugar.
+        zp = find_zip(data_root, sess.recording_id)
+        # CAL/PILOT are calibration (turning on the spot), not data for any place.
         if sess.recording_id.upper().startswith(("CAL", "PILOT")):
             skipped.append(sess.recording_id)
+            if zp is not None:
+                try:
+                    calibration.append(ingest_one(zp, sess))
+                except ValueError:
+                    pass
             continue
-        zp = find_zip(data_root, sess.recording_id)
         if zp is None:
             missing.append(sess.recording_id)
             continue
@@ -218,6 +259,10 @@ def run(plot: bool = True) -> dict:
                 "b_abs": round(float(np.median(s.place_feats[:, 2])), 1),
             }
         )
+
+    if plot:
+        for c in calibration:
+            _calibration_png(c, png_dir / f"calibration_{c.session.recording_id}.png")
 
     windows = build_place_windows(ingested)
     np.savez_compressed(out_dir / "windows_place.npz", **windows)
