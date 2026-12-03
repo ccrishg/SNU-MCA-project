@@ -8,9 +8,17 @@ Si se cambia algo del plan, se apunta en "Desviaciones del plan", con el motivo.
 
 ## Tasks
 
-- 2026-12-03 16:40 | paso 0 | agente (Cristina) | plan, protocolo de datos, prompts y cabecera de `data/sessions.csv` en `docs/` | `docs/PLAN.md`
+- 2026-12-03 16:33 | paso 0 | agente (Cristina) | plan, protocolo de datos, prompts y cabecera de `data/sessions.csv` en `docs/` | `docs/PLAN.md`
+- 2026-12-04 00:00 | T1 | agente (Cristina) | entorno mínimo (`ml/`, uv, Python 3.11) y validador `make check-rec`; las 10 grabaciones del equipo pasan (100 Hz, Standardise desactivado, `Magnetometer.csv` es el calibrado) | `make test` y `make check-rec F=data`
 
 ## Desviaciones del plan
 
 - **Fecha de las grabaciones:** pasan al jueves 3 de diciembre, que es hoy. La carpeta de datos se llama `data/raw/sensorlogger/2026-12-03/`.
 - **Formato de SHL:** se guarda como ventanas de 5 s ya remuestreadas (`data/interim/shl/`) en lugar de un parquet continuo. SHL no trae timestamps y sus filas ya son ventanas. Las dos fuentes usan la misma función de features.
+- **Grabaciones reales del 3/12** (17:37–18:21 KST). Los nombres de Sensor Logger y la columna `start_local` de `data/sessions.csv` van en **UTC**: 08:37 UTC son las 17:37 KST.
+  - Hay 10 zips en `data/*.zip`, 5 por móvil: una visita por lugar y por móvil.
+    - `lecture` (SNU Commons): sentado con el móvil en la mesa, 6 min, y andando con el móvil en la mano, 2 min.
+    - `cafeteria`, `parking` y `library` (7.ª planta): 6 min cada uno.
+  - Sin anotaciones (`Annotation.csv` vacío): las etiquetas salen del nombre del fichero y de `data/sessions.csv`.
+  - No hay grabaciones de `other`, bus, `CAL` ni segunda ronda.
+  - El iPhone B es un iPhone 17 con **iOS 26.6.1**, no iOS 27. El A es el iPhone 17 Pro con iOS 27.2.1.
