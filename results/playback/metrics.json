@@ -1,22 +1,22 @@
 {
   "lut": {
-    "final_regret_mean": 97.33333333333333,
-    "final_regret_std": 70.81305592112862,
+    "final_regret_mean": 125.0,
+    "final_regret_std": 69.53272610792705,
     "skip_rate_last_day": 0.32,
-    "recover_rate": 0.6333333333333333,
-    "recover_days_median_if_recovered": 0.0
+    "recover_rate": 0.8,
+    "recover_days_median_if_recovered": 0.5
   },
   "egreedy": {
-    "final_regret_mean": 66.5,
-    "final_regret_std": 27.69807454198456,
-    "skip_rate_last_day": 0.22499999999999998,
-    "recover_rate": 0.9666666666666667,
+    "final_regret_mean": 70.8,
+    "final_regret_std": 23.404273114113156,
+    "skip_rate_last_day": 0.29000000000000004,
+    "recover_rate": 1.0,
     "recover_days_median_if_recovered": 0.0
   },
   "linucb": {
-    "final_regret_mean": 44.06666666666667,
-    "final_regret_std": 21.765313893644834,
-    "skip_rate_last_day": 0.19416666666666665,
+    "final_regret_mean": 51.4,
+    "final_regret_std": 23.363218956299665,
+    "skip_rate_last_day": 0.22999999999999998,
     "recover_rate": 1.0,
     "recover_days_median_if_recovered": 0.0
   }

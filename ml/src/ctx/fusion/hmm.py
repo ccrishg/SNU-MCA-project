@@ -83,9 +83,13 @@ class HMMParams:
         assert self.prior_place.shape == (N_PLACE,)
 
     def to_json(self) -> dict:
+        # Clamp -inf (log of a zero transition) to a large finite negative so the output is STANDARD
+        # JSON: Python's json writes -inf as "-Infinity", which Swift's JSONSerialization rejects.
+        # exp(-1e30) == 0, so the HMM math is unchanged on both sides.
+        log_T = np.where(np.isneginf(self.log_transition), -1e30, self.log_transition)
         return {
             "states": list(self.states),
-            "log_transition": self.log_transition.tolist(),
+            "log_transition": log_T.tolist(),
             "prior_activity": self.prior_activity.tolist(),
             "prior_place": self.prior_place.tolist(),
             "kappa": float(self.kappa),
