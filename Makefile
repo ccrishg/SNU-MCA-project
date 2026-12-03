@@ -74,8 +74,8 @@ export-activity:  # T6 (Hugo)
 export-place:  # T9 (Cristina)
 	$(call pending,T9 Core ML of the place model - Cristina)
 
-fixtures:  # T5/T10 (Hugo) and T11 (Cristina): golden fixtures for Swift
-	$(call pending,golden fixtures - T5 T10 T11)
+fixtures:  # golden fixtures for the Swift parity tests (features now; HMM/bandit added by T10/T11)
+	$(PY) -m ctx.fixtures
 
 tables:  # T16 (Hugo)
 	$(call pending,T16 quantization tables - Hugo)
