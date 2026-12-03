@@ -48,14 +48,15 @@ manifest:
 check-data:
 	$(PY) -m ctx.manifest check
 
-shl:  # T4 (Hugo): download Acc, Gyr and Label of SHL to data/raw/shl/
+shl:  # T4 (Hugo): download SHL (Acc, Gyr, Label) if missing, then ingest to data/interim/shl/
 	$(PY) -m ctx.shl.download $(ARGS)
+	$(PY) -m ctx.shl.ingest $(ARGS)
 
 ingest:  # T8 (Cristina): ingestion and labeling of the SNU recordings
 	$(PY) -m ctx.snu.ingest $(ARGS)
 
-activity:  # T5 (Hugo)
-	$(call pending,T5 activity CNN - Hugo)
+activity:  # T5 (Hugo): train/evaluate the activity 1D-CNN on SHL
+	$(PY) -m ctx.activity.train $(ARGS)
 
 place:  # T9 (Cristina)
 	$(call pending,T9 place CNN - Cristina)
@@ -68,8 +69,8 @@ bandit:  # T11 (Cristina)
 
 export: export-activity export-place
 
-export-activity:  # T6 (Hugo)
-	$(call pending,T6 Core ML of the activity model - Hugo)
+export-activity:  # T6 (Hugo): Core ML variants (fp32/fp16/w8/w8a8) of the activity model
+	$(PY) -m ctx.activity.export $(ARGS)
 
 export-place:  # T9 (Cristina)
 	$(call pending,T9 Core ML of the place model - Cristina)

@@ -1,0 +1,9 @@
+{
+  "activity": [
+    "still",
+    "walking",
+    "running",
+    "cycling",
+    "vehicle"
+  ]
+}

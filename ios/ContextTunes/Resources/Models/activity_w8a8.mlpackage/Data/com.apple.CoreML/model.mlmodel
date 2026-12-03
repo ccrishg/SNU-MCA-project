@@ -1,0 +1,1280 @@
+	œ
+
+x*
+
+ú €R
+logits
+*
+ €¢ï
+activity (w8a8)¢+
+$com.github.apple.coremltools.version9.0¢3
+#com.github.apple.coremltools.sourcetorch==2.7.0¢:
++com.github.apple.coremltools.source_dialectTorchScript¢:
+,com.github.apple.coremltools.conversion_date
+2026-12-04²†ZZ
+mainøY
+
+x
+
+
+
+úCoreML8ÌY
+CoreML8ÀYlogitsf
+const
+x_to_fp16_dtype_0
+*
+val
+
+
+"
+fp16*'
+name
+
+"
+x_to_fp16_dtype_0¤
+const4
+standardize_mean_to_fp16
+
+
+
+
+*5
+val.
+
+
+
+
+
+:
+ìI;I¬Bù?ü'#>*.
+name&
+
+"
+standardize_mean_to_fp16x
+cast
+dtype
+
+x_to_fp16_dtype_0
+
+x
+
+x&
+	x_to_fp16
+
+
+
+
+ú*
+name
+
+
+"
+cast_1
+sub!
+y
+
+standardize_mean_to_fp16
+x
+
+	x_to_fp16,
+var_8_cast_fp16
+
+
+
+
+ú*$
+name
+
+"
+op_8_cast_fp16®
+const9
+_inversed_input_1_y_0_to_fp16
+
+
+
+
+*5
+val.
+
+
+
+
+
+:
+Ç0Ç0835è7‰6*3
+name+
+#
+!"
+_inversed_input_1_y_0_to_fp16´
+mul&
+y!
+
+_inversed_input_1_y_0_to_fp16
+x
+
+var_8_cast_fp168
+_inversed_input_1_cast_fp16
+
+
+
+
+ú*1
+name)
+!
+"
+_inversed_input_1_cast_fp16j
+const
+input_3_pad_type_0
+*
+val
+
+
+"
+custom*(
+name 
+
+"
+input_3_pad_type_0l
+const
+input_3_pad_0
+
+
+*
+val
+
+
+
+
+*#
+name
+
+"
+input_3_pad_0s
+const!
+input_3_strides_0
+
+
+*
+val
+
+
+
+
+*'
+name
+
+"
+input_3_strides_0w
+const#
+input_3_dilations_0
+
+
+*
+val
+
+
+
+
+*)
+name!
+
+"
+input_3_dilations_0a
+const
+input_3_groups_0
+*
+val
+
+
+*&
+name
+
+"
+input_3_groups_0£
+constexpr_blockwise_shift_scaleL
+scaleC
+A?
+
+
+ 
+
+*#
+@model_path/weights/weight.binÀJ
+dataB
+@>
+
+ 
+
+*"
+@model_path/weights/weight.bin@5
+const_0_to_fp16_quantized
+
+
+ 
+
+*/
+name'
+
+"
+const_0_to_fp16_quantized‹
+const
+const_1_to_fp16
+
+
+
+ *:
+val3
+
+
+
+ *#
+@model_path/weights/weight.binÀ*%
+name
+
+"
+const_1_to_fp16f
+const
+quantize_0_scale_0
+
+*
+val
+
+
+:
+ì-*(
+name 
+
+"
+quantize_0_scale_0v
+const!
+quantize_0_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_0_output_dtype_0Ï
+quantize-
+output_dtype
+
+quantize_0_output_dtype_0
+scale
+
+quantize_0_scale_0(
+input
+
+_inversed_input_1_cast_fp16'
+
+quantize_0
+
+
+
+ú* 
+name
+
+"
+
+quantize_0j
+const
+dequantize_0_scale_0
+
+*
+val
+
+
+:
+ì-**
+name"
+
+"
+dequantize_0_scale_0—
+
+dequantize!
+scale
+
+dequantize_0_scale_0
+input
+
+
+quantize_0)
+dequantize_0
+
+
+
+
+ú*"
+name
+
+"
+dequantize_0â
+conv
+bias
+
+const_1_to_fp16
+pad
+
+input_3_pad_0 
+strides
+
+input_3_strides_0"
+pad_type
+
+input_3_pad_type_0'
+weight
+
+const_0_to_fp16_quantized
+groups
+
+input_3_groups_0
+x
+
+dequantize_0$
+	dilations
+
+input_3_dilations_0.
+input_5_cast_fp16
+
+
+
+ 
+ú*'
+name
+
+"
+input_5_cast_fp16{
+relu
+x
+
+input_5_cast_fp16.
+input_7_cast_fp16
+
+
+
+ 
+ú*'
+name
+
+"
+input_7_cast_fp16j
+const
+input_9_pad_type_0
+*
+val
+
+
+"
+custom*(
+name 
+
+"
+input_9_pad_type_0l
+const
+input_9_pad_0
+
+
+*
+val
+
+
+
+
+*#
+name
+
+"
+input_9_pad_0s
+const!
+input_9_strides_0
+
+
+*
+val
+
+
+
+
+*'
+name
+
+"
+input_9_strides_0w
+const#
+input_9_dilations_0
+
+
+*
+val
+
+
+
+
+*)
+name!
+
+"
+input_9_dilations_0a
+const
+input_9_groups_0
+*
+val
+
+
+*&
+name
+
+"
+input_9_groups_0¤
+constexpr_blockwise_shift_scaleL
+scaleC
+A?
+
+
+@
+
+*#
+@model_path/weights/weight.bin€^K
+dataC
+A?
+
+@
+ 
+*#
+@model_path/weights/weight.binÀ5
+const_2_to_fp16_quantized
+
+
+@
+ 
+*/
+name'
+
+"
+const_2_to_fp16_quantized‹
+const
+const_3_to_fp16
+
+
+
+@*:
+val3
+
+
+
+@*#
+@model_path/weights/weight.binÀ_*%
+name
+
+"
+const_3_to_fp16f
+const
+quantize_1_scale_0
+
+*
+val
+
+
+:
+°.*(
+name 
+
+"
+quantize_1_scale_0v
+const!
+quantize_1_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_1_output_dtype_0Å
+quantize-
+output_dtype
+
+quantize_1_output_dtype_0
+scale
+
+quantize_1_scale_0
+input
+
+input_7_cast_fp16'
+
+quantize_1
+
+
+ 
+ú* 
+name
+
+"
+
+quantize_1j
+const
+dequantize_1_scale_0
+
+*
+val
+
+
+:
+°.**
+name"
+
+"
+dequantize_1_scale_0—
+
+dequantize!
+scale
+
+dequantize_1_scale_0
+input
+
+
+quantize_1)
+dequantize_1
+
+
+
+ 
+ú*"
+name
+
+"
+dequantize_1ä
+conv
+bias
+
+const_3_to_fp16
+pad
+
+input_9_pad_0 
+strides
+
+input_9_strides_0"
+pad_type
+
+input_9_pad_type_0'
+weight
+
+const_2_to_fp16_quantized
+groups
+
+input_9_groups_0
+x
+
+dequantize_1$
+	dilations
+
+input_9_dilations_0/
+input_11_cast_fp16
+
+
+
+@
+ú*(
+name 
+
+"
+input_11_cast_fp16~
+relu
+x
+
+input_11_cast_fp16/
+input_13_cast_fp16
+
+
+
+@
+ú*(
+name 
+
+"
+input_13_cast_fp16l
+const
+input_15_pad_type_0
+*
+val
+
+
+"
+custom*)
+name!
+
+"
+input_15_pad_type_0n
+const
+input_15_pad_0
+
+
+*
+val
+
+
+
+
+*$
+name
+
+"
+input_15_pad_0u
+const"
+input_15_strides_0
+
+
+*
+val
+
+
+
+
+*(
+name 
+
+"
+input_15_strides_0y
+const$
+input_15_dilations_0
+
+
+*
+val
+
+
+
+
+**
+name"
+
+"
+input_15_dilations_0c
+const
+input_15_groups_0
+*
+val
+
+
+*'
+name
+
+"
+input_15_groups_0¥
+constexpr_blockwise_shift_scaleM
+scaleD
+B@
+
+
+@
+
+*$
+@model_path/weights/weight.binÀK
+dataC
+A?
+
+@
+@
+*#
+@model_path/weights/weight.bin€a5
+const_4_to_fp16_quantized
+
+
+@
+@
+*/
+name'
+
+"
+const_4_to_fp16_quantizedŒ
+const
+const_5_to_fp16
+
+
+
+@*;
+val4
+
+
+
+@*$
+@model_path/weights/weight.bin€ƒ*%
+name
+
+"
+const_5_to_fp16f
+const
+quantize_2_scale_0
+
+*
+val
+
+
+:
+ )*(
+name 
+
+"
+quantize_2_scale_0v
+const!
+quantize_2_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_2_output_dtype_0Æ
+quantize-
+output_dtype
+
+quantize_2_output_dtype_0
+scale
+
+quantize_2_scale_0
+input
+
+input_13_cast_fp16'
+
+quantize_2
+
+
+@
+ú* 
+name
+
+"
+
+quantize_2j
+const
+dequantize_2_scale_0
+
+*
+val
+
+
+:
+ )**
+name"
+
+"
+dequantize_2_scale_0—
+
+dequantize!
+scale
+
+dequantize_2_scale_0
+input
+
+
+quantize_2)
+dequantize_2
+
+
+
+@
+ú*"
+name
+
+"
+dequantize_2é
+conv
+bias
+
+const_5_to_fp16
+pad
+
+input_15_pad_0!
+strides
+
+input_15_strides_0#
+pad_type
+
+input_15_pad_type_0'
+weight
+
+const_4_to_fp16_quantized
+groups
+
+input_15_groups_0
+x
+
+dequantize_2%
+	dilations
+
+input_15_dilations_0/
+input_17_cast_fp16
+
+
+
+@
+ú*(
+name 
+
+"
+input_17_cast_fp16~
+relu
+x
+
+input_17_cast_fp16/
+input_19_cast_fp16
+
+
+
+@
+ú*(
+name 
+
+"
+input_19_cast_fp16f
+const
+quantize_4_scale_0
+
+*
+val
+
+
+:
+**(
+name 
+
+"
+quantize_4_scale_0v
+const!
+quantize_4_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_4_output_dtype_0Æ
+quantize-
+output_dtype
+
+quantize_4_output_dtype_0
+scale
+
+quantize_4_scale_0
+input
+
+input_19_cast_fp16'
+
+quantize_6
+
+
+@
+ú* 
+name
+
+"
+
+quantize_6j
+const
+dequantize_4_scale_0
+
+*
+val
+
+
+:
+***
+name"
+
+"
+dequantize_4_scale_0—
+
+dequantize!
+scale
+
+dequantize_4_scale_0
+input
+
+
+quantize_6)
+dequantize_6
+
+
+
+@
+ú*"
+name
+
+"
+dequantize_6‚
+const$
+reduce_mean_0_axes_0
+
+
+*'
+val 
+
+
+
+
+
+ÿÿÿÿÿÿÿÿÿ**
+name"
+
+"
+reduce_mean_0_axes_0s
+const!
+reduce_mean_0_keep_dims_0
+*
+val
+
+
+*/
+name'
+
+"
+reduce_mean_0_keep_dims_0Ö
+reduce_mean*
+	keep_dims
+
+reduce_mean_0_keep_dims_0 
+axes
+
+reduce_mean_0_axes_0
+x
+
+dequantize_63
+reduce_mean_0_cast_fp16
+
+
+
+@
+*-
+name%
+
+"
+reduce_mean_0_cast_fp16h
+const
+concat_0_axis_0
+*
+val
+
+
+
+ÿÿÿÿÿÿÿÿÿ*%
+name
+
+"
+concat_0_axis_0k
+const
+concat_0_interleave_0
+*
+val
+
+
+ *+
+name#
+
+"
+concat_0_interleave_0Ï
+concat'
+
+interleave
+
+concat_0_interleave_0
+axis
+
+concat_0_axis_0%
+values
+
+reduce_mean_0_cast_fp16.
+concat_0_cast_fp16
+
+
+
+@
+*(
+name 
+
+"
+concat_0_cast_fp16b
+const
+concat_1
+
+
+*
+val
+
+
+
+
+@*
+name
+
+"
+
+concat_1‹
+reshape
+shape
+
+
+concat_1
+x
+
+concat_0_cast_fp16%
+input_cast_fp16
+
+
+
+@*%
+name
+
+"
+input_cast_fp16ˆ
+constexpr_blockwise_shift_scale3
+scale*
+(&
+
+
+
+
+:
+
+kelF
+data>
+<:
+
+
+@*$
+@model_path/weights/weight.binÀ„3
+head_weight_to_fp16_quantized
+
+
+
+@*3
+name+
+#
+!"
+head_weight_to_fp16_quantized|
+const!
+head_bias_to_fp16
+
+
+
+*'
+val 
+
+
+
+
+:
+
+’#‹*„¯d%;&*'
+name
+
+"
+head_bias_to_fp16f
+const
+quantize_3_scale_0
+
+*
+val
+
+
+:
+Ê$*(
+name 
+
+"
+quantize_3_scale_0v
+const!
+quantize_3_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_3_output_dtype_0¼
+quantize-
+output_dtype
+
+quantize_3_output_dtype_0
+scale
+
+quantize_3_scale_0
+input
+
+input_cast_fp16 
+
+quantize_3
+
+
+@* 
+name
+
+"
+
+quantize_3j
+const
+dequantize_3_scale_0
+
+*
+val
+
+
+:
+Ê$**
+name"
+
+"
+dequantize_3_scale_0
+
+dequantize!
+scale
+
+dequantize_3_scale_0
+input
+
+
+quantize_3"
+dequantize_3
+
+
+
+@*"
+name
+
+"
+dequantize_3¿
+linear
+bias
+
+head_bias_to_fp16+
+weight!
+
+head_weight_to_fp16_quantized
+x
+
+dequantize_3(
+linear_0_cast_fp16
+
+
+
+*(
+name 
+
+"
+linear_0_cast_fp16f
+const
+quantize_5_scale_0
+
+*
+val
+
+
+:
+**(
+name 
+
+"
+quantize_5_scale_0v
+const!
+quantize_5_output_dtype_0
+*
+val
+
+
+"
+int8*/
+name'
+
+"
+quantize_5_output_dtype_0¿
+quantize-
+output_dtype
+
+quantize_5_output_dtype_0
+scale
+
+quantize_5_scale_0
+input
+
+linear_0_cast_fp16 
+
+quantize_7
+
+
+* 
+name
+
+"
+
+quantize_7j
+const
+dequantize_5_scale_0
+
+*
+val
+
+
+:
+***
+name"
+
+"
+dequantize_5_scale_0
+
+dequantize!
+scale
+
+dequantize_5_scale_0
+input
+
+
+quantize_7"
+dequantize_7
+
+
+
+*"
+name
+
+"
+dequantize_7ˆ
+const*
+"linear_0_cast_fp16_to_fp32_dtype_0
+*
+val
+
+
+"
+fp32*8
+name0
+(
+&"$
+"linear_0_cast_fp16_to_fp32_dtype_0Š
+cast/
+dtype&
+$
+"linear_0_cast_fp16_to_fp32_dtype_0
+x
+
+dequantize_7
+logits
+
+
+*
+name
+
+
+"
+cast_0
