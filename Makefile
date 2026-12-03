@@ -1,6 +1,6 @@
-# ContextTunes: comandos del proyecto. Todo el Python corre en ml/.venv (uv, Python 3.11).
-# Cada objetivo pendiente indica su task y responsable (docs/PLAN.md, secciones 7 y 8).
-# Sin uv: make <objetivo> PY=ml/.venv/bin/python  (ver docs/SETUP.md)
+# ContextTunes: project commands. All Python runs in ml/.venv (uv, Python 3.11).
+# Each pending target lists its task and owner (docs/PLAN.md, sections 7 and 8).
+# Without uv: make <target> PY=ml/.venv/bin/python  (see docs/SETUP.md)
 
 UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
 ML := ml
@@ -12,16 +12,16 @@ ARGS ?=
         shl ingest activity place fusion bandit export export-activity export-place fixtures tables report
 
 define pending
-	@echo "Pendiente: $(1). Ver docs/PLAN.md y docs/PROGRESS.md."; exit 1
+	@echo "Pending: $(1). See docs/PLAN.md and docs/PROGRESS.md."; exit 1
 endef
 
 help:
-	@echo "make setup                crea ml/.venv con las versiones fijadas en ml/uv.lock"
-	@echo "make test                 tests de Python (los de Core ML solo en macOS)"
-	@echo "make smoke                prueba de humo PyTorch -> Core ML (fp32, fp16, w8, w8a8)"
-	@echo "make check-rec F=<ruta>   valida grabaciones de Sensor Logger (zip o carpeta; por defecto data/)"
-	@echo "make manifest             escribe data/manifest.csv con los sha256 de las grabaciones"
-	@echo "make check-data           comprueba que data/ coincide con data/manifest.csv"
+	@echo "make setup                create ml/.venv with the versions pinned in ml/uv.lock"
+	@echo "make test                 Python tests (the Core ML ones only on macOS)"
+	@echo "make smoke                smoke test PyTorch -> Core ML (fp32, fp16, w8, w8a8)"
+	@echo "make check-rec F=<path>   validate Sensor Logger recordings (zip or folder; default data/)"
+	@echo "make manifest             write data/manifest.csv with the sha256 of the recordings"
+	@echo "make check-data           verify that data/ matches data/manifest.csv"
 	@echo "make shl | ingest | activity | place | fusion | bandit | export | fixtures | tables | report"
 
 setup:
@@ -48,37 +48,37 @@ manifest:
 check-data:
 	$(PY) -m ctx.manifest check
 
-shl:  # T4 (Hugo): descarga Acc, Gyr y Label de SHL a data/raw/shl/
+shl:  # T4 (Hugo): download Acc, Gyr and Label of SHL to data/raw/shl/
 	$(PY) -m ctx.shl.download $(ARGS)
 
-ingest:  # T8 (Cristina)
-	$(call pending,T8 ingesta de la SNU - Cristina)
+ingest:  # T8 (Cristina): ingestion and labeling of the SNU recordings
+	$(PY) -m ctx.snu.ingest $(ARGS)
 
 activity:  # T5 (Hugo)
-	$(call pending,T5 CNN de actividad - Hugo)
+	$(call pending,T5 activity CNN - Hugo)
 
 place:  # T9 (Cristina)
-	$(call pending,T9 CNN de lugar - Cristina)
+	$(call pending,T9 place CNN - Cristina)
 
 fusion:  # T10 (Hugo)
-	$(call pending,T10 fusión HMM - Hugo)
+	$(call pending,T10 HMM fusion - Hugo)
 
 bandit:  # T11 (Cristina)
-	$(call pending,T11 bandit y simulador - Cristina)
+	$(call pending,T11 bandit and simulator - Cristina)
 
 export: export-activity export-place
 
 export-activity:  # T6 (Hugo)
-	$(call pending,T6 Core ML del modelo de actividad - Hugo)
+	$(call pending,T6 Core ML of the activity model - Hugo)
 
 export-place:  # T9 (Cristina)
-	$(call pending,T9 Core ML del modelo de lugar - Cristina)
+	$(call pending,T9 Core ML of the place model - Cristina)
 
-fixtures:  # T5/T10 (Hugo) y T11 (Cristina): fixtures golden para Swift
-	$(call pending,fixtures golden - T5 T10 T11)
+fixtures:  # T5/T10 (Hugo) and T11 (Cristina): golden fixtures for Swift
+	$(call pending,golden fixtures - T5 T10 T11)
 
 tables:  # T16 (Hugo)
-	$(call pending,T16 tablas de cuantización - Hugo)
+	$(call pending,T16 quantization tables - Hugo)
 
-report:  # T19 (los dos)
-	$(call pending,T19 informe - los dos)
+report:  # T19 (both)
+	$(call pending,T19 report - both)

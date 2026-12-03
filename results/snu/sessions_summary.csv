@@ -1,0 +1,11 @@
+recording_id,phone,place,activity,placement,dur_s,b_v,b_h,b_abs
+snucommons_sitting_A,A,lecture,still,table,331.6,40.2,15.9,43.3
+snu_commons_sentado_B,B,lecture,still,table,331.2,43.4,13.9,45.6
+snucommons_walking_A,A,lecture,walking,hand,111.8,41.3,27.0,49.8
+snu_commons_caminando_B,B,lecture,walking,hand,116.4,41.6,24.4,49.5
+cafe_hand_A,A,cafeteria,unknown,hand,350.6,35.9,24.4,43.5
+cafe_pocket_B,B,cafeteria,unknown,pocket,351.3,36.4,24.1,43.9
+parking_pocket_A,A,parking,unknown,pocket,357.8,41.3,36.6,59.6
+parking_hand_B,B,parking,unknown,hand,353.6,34.4,31.9,52.3
+library_7th_floor_A,A,library,unknown,hand,330.4,36.1,29.8,48.3
+library_7th_floor_B,B,library,unknown,hand,351.3,36.5,28.2,48.9

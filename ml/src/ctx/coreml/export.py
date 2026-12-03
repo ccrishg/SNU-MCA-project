@@ -1,14 +1,14 @@
-"""PyTorch → Core ML con las cuatro variantes del estudio de cuantización (docs/PLAN.md, sección 5).
+"""PyTorch → Core ML with the four variants of the quantization study (docs/PLAN.md, section 5).
 
-| Variante | Pesos | Cálculo | Cómo |
+| Variant | Weights | Compute | How |
 |---|---|---|---|
-| `fp32` | float32 | float32 | `compute_precision=FLOAT32` (no puede ir al Neural Engine) |
-| `fp16` | float16 | float16 | precisión por defecto de Core ML |
-| `w8` | int8 por canal | float16 | `linear_quantize_weights` sobre `fp16` |
-| `w8a8` | int8 | int8 | `linear_quantize_activations` (calibrado) + `linear_quantize_weights` |
+| `fp32` | float32 | float32 | `compute_precision=FLOAT32` (cannot run on the Neural Engine) |
+| `fp16` | float16 | float16 | Core ML default precision |
+| `w8` | int8 per channel | float16 | `linear_quantize_weights` on top of `fp16` |
+| `w8a8` | int8 | int8 | `linear_quantize_activations` (calibrated) + `linear_quantize_weights` |
 
-Entrada `x` y salida `logits`, como fija el contrato de la sección 8. La conversión y el
-`predict` de comprobación solo funcionan en macOS.
+Input `x` and output `logits`, as fixed by the section 8 contract. The conversion and the
+check `predict` only work on macOS.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 VARIANTS = ("fp32", "fp16", "w8", "w8a8")
-WEIGHT_THRESHOLD = 100  # elementos: con el valor por defecto (2048) las capas pequeñas no se cuantizan
+WEIGHT_THRESHOLD = 100  # elements: with the default (2048) small layers are not quantized
 
 
 def is_macos() -> bool:
@@ -29,8 +29,8 @@ def is_macos() -> bool:
 
 
 def _ct():
-    # coremltools avisa al importarse si scikit-learn es más nuevo que su conversor de sklearn,
-    # que no usamos. Se silencia solo ese aviso.
+    # coremltools warns on import if scikit-learn is newer than its sklearn converter,
+    # which we do not use. Only that warning is silenced.
     logging.getLogger("coremltools").setLevel(logging.ERROR)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -46,7 +46,7 @@ def package_size_bytes(path: Path) -> int:
 
 
 def convert(model, example, precision: str = "fp16"):
-    """Traza el modelo de PyTorch y lo convierte a un ML Program con target iOS18."""
+    """Traces the PyTorch model and converts it to an ML Program targeting iOS18."""
     import torch
 
     ct = _ct()
@@ -77,7 +77,7 @@ def quantize_w8(mlmodel_fp16):
 
 
 def quantize_w8a8(mlmodel_fp16, calibration: np.ndarray):
-    """`calibration`: array [n, ...] con ventanas de entrenamiento (unas 256) de la misma forma que `x`."""
+    """`calibration`: array [n, ...] with training windows (around 256) of the same shape as `x`."""
     ct = _ct()
     act = ct.optimize.coreml.experimental.OpActivationLinearQuantizerConfig(mode="linear_symmetric")
     config = ct.optimize.coreml.OptimizationConfig(global_config=act)
@@ -94,7 +94,7 @@ def export_variants(
     calibration: np.ndarray | None = None,
     variants: tuple[str, ...] = VARIANTS,
 ) -> dict[str, Path]:
-    """Guarda `<prefix>_<variante>.mlpackage` en `out_dir` y devuelve sus rutas."""
+    """Saves `<prefix>_<variant>.mlpackage` in `out_dir` and returns their paths."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     models = {}
@@ -107,7 +107,7 @@ def export_variants(
         models["w8"] = quantize_w8(fp16)
     if "w8a8" in variants:
         if calibration is None:
-            raise ValueError("w8a8 necesita ventanas de calibración")
+            raise ValueError("w8a8 needs calibration windows")
         models["w8a8"] = quantize_w8a8(fp16, calibration)
     paths = {}
     for name, m in models.items():
@@ -123,7 +123,7 @@ def export_variants(
 
 
 def predict(path: Path, x: np.ndarray, compute_units: str = "CPU_ONLY") -> np.ndarray:
-    """Logits de un `.mlpackage` en el Mac para un lote `x` [n, ...] (una predicción por ventana)."""
+    """Logits of a `.mlpackage` on the Mac for a batch `x` [n, ...] (one prediction per window)."""
     ct = _ct()
     m = ct.models.MLModel(str(path), compute_units=getattr(ct.ComputeUnit, compute_units))
     out = [m.predict({"x": x[i : i + 1].astype(np.float32)})["logits"] for i in range(len(x))]

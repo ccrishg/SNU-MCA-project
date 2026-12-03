@@ -1,8 +1,8 @@
-"""Rutas del proyecto sin rutas absolutas.
+"""Project paths without absolute paths.
 
-- La raíz del repo se busca subiendo desde este fichero hasta encontrar el `Makefile` y `ml/`.
-- `CTX_DATA_DIR` (variable de entorno o `.env` en la raíz) permite tener los datos en otra carpeta,
-  por ejemplo la carpeta compartida. Si es relativa, se interpreta desde la raíz del repo.
+- The repo root is found by walking up from this file until the `Makefile` and `ml/` are found.
+- `CTX_DATA_DIR` (environment variable or `.env` at the root) lets the data live in another folder,
+  for example the shared folder. If relative, it is resolved from the repo root.
 """
 
 from __future__ import annotations

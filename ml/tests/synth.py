@@ -1,4 +1,4 @@
-"""Generador de grabaciones sintéticas con el formato de Sensor Logger (iOS) para los tests."""
+"""Generator of synthetic recordings in the Sensor Logger (iOS) format for the tests."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ from pathlib import Path
 import numpy as np
 
 G0 = 9.80665
-B_WORLD = np.array([0.0, 30.0, -40.0])  # x este, y norte, z arriba: 30 µT al norte, 40 µT hacia abajo
-HARD_IRON = np.array([22.0, -15.0, 31.0])  # sesgo del propio móvil, fijo en ejes del móvil
+B_WORLD = np.array([0.0, 30.0, -40.0])  # x east, y north, z up: 30 µT north, 40 µT downward
+HARD_IRON = np.array([22.0, -15.0, 31.0])  # the phone's own bias, fixed in device axes
 T0_NS = 1_796_284_800_000_000_000
 
 
 def rotation_device_to_world(yaw: np.ndarray, pitch: np.ndarray, roll: np.ndarray) -> np.ndarray:
-    """Matrices [n, 3, 3] con la secuencia Z-X'-Y'' (yaw, pitch, roll) de iOS."""
+    """[n, 3, 3] matrices with the iOS Z-X'-Y'' (yaw, pitch, roll) sequence."""
     n = len(yaw)
     z, o = np.zeros(n), np.ones(n)
     cz, sz = np.cos(yaw), np.sin(yaw)
@@ -53,12 +53,12 @@ def synthetic_files(
     roll = 0.7 * np.sin(1.7 * phase)
     r = rotation_device_to_world(yaw, pitch, roll)
 
-    g_d = np.einsum("nji,j->ni", r, np.array([0.0, 0.0, -G0]))  # iOS: la gravedad apunta hacia abajo
+    g_d = np.einsum("nji,j->ni", r, np.array([0.0, 0.0, -G0]))  # iOS: gravity points downward
     b_d = np.einsum("nji,j->ni", r, B_WORLD) + rng.normal(0, 0.3, (n, 3))
     b_u = b_d + HARD_IRON
     acc = rng.normal(0, 0.05, (n, 3))
     gyro = np.stack([np.gradient(pitch, t_s), np.gradient(roll, t_s), np.gradient(yaw, t_s)], -1)
-    if standardisation:  # convención Android: aceleración y gravedad con el signo cambiado
+    if standardisation:  # Android convention: acceleration and gravity with flipped sign
         g_d, acc = -g_d, -acc
 
     se = t_s

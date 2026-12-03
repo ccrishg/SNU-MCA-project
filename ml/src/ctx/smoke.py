@@ -1,9 +1,9 @@
-"""Prueba de humo de la cadena PyTorch → Core ML (T3).
+"""Smoke test of the PyTorch → Core ML chain (T3).
 
-Convierte una CNN 1D mínima con la forma de entrada del modelo de actividad ([1, 6, 250]) a las
-cuatro variantes y comprueba, en el Mac, el tamaño de cada una y su parecido con PyTorch.
+Converts a minimal 1D CNN with the input shape of the activity model ([1, 6, 250]) to the
+four variants and checks, on the Mac, the size of each one and how closely it matches PyTorch.
 
-Uso: make smoke
+Usage: make smoke
 """
 
 from __future__ import annotations
@@ -60,15 +60,15 @@ def run(n_test: int = 32) -> list[dict]:
 
 def main() -> int:
     if not is_macos():
-        print("La conversión y el predict de Core ML solo funcionan en macOS: se omite la prueba de humo.")
+        print("Core ML conversion and predict only work on macOS: skipping the smoke test.")
         return 0
     rows = run()
-    print(f"{'variante':<8} {'tamaño (KB)':>11} {'max|Δ| vs torch':>16} {'argmax igual':>13}")
+    print(f"{'variant':<8} {'size (KB)':>11} {'max|Δ| vs torch':>16} {'argmax agree':>13}")
     for r in rows:
         print(f"{r['variant']:<8} {r['size_kb']:>11.1f} {r['max_abs_diff']:>16.2e} {r['argmax_agree']:>13.0%}")
     fp32 = next(r for r in rows if r["variant"] == "fp32")
     ok = fp32["max_abs_diff"] < 1e-4
-    print("OK" if ok else "FALLO: fp32 no coincide con PyTorch")
+    print("OK" if ok else "FAIL: fp32 does not match PyTorch")
     return 0 if ok else 1
 
 

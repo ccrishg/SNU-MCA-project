@@ -1,14 +1,14 @@
-"""Huella magnética independiente del yaw (sección 5 de docs/PLAN.md).
+"""Yaw-independent magnetic fingerprint (docs/PLAN.md, section 5).
 
-Dentro de un edificio el yaw de iOS se estima con el propio campo distorsionado, así que solo
-se usan componentes que dependen de la gravedad:
+Indoors, iOS estimates yaw from the distorted field itself, so only components that
+depend on gravity are used:
 
-- `B_v = B · down`: componente vertical (positiva en el hemisferio norte, ~+40 µT en Seúl).
-- `B_h = sqrt(max(|B|² − B_v², 0))`: módulo de la componente horizontal.
-- `|B|`: módulo total.
+- `B_v = B · down`: vertical component (positive in the northern hemisphere, ~+40 µT in Seoul).
+- `B_h = sqrt(max(|B|² − B_v², 0))`: magnitude of the horizontal component.
+- `|B|`: total magnitude.
 
-`down` es el vector unitario hacia el suelo en ejes del móvil. En iOS (CoreMotion y Sensor Logger
-con "Standardise Units & Frames" desactivado) es `gravity / |gravity|`.
+`down` is the unit vector pointing to the ground in device axes. On iOS (CoreMotion and Sensor
+Logger with "Standardise Units & Frames" disabled) it is `gravity / |gravity|`.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def unit(v: np.ndarray, eps: float = 1e-12) -> np.ndarray:
 
 
 def magnetic_components(b: np.ndarray, down: np.ndarray) -> np.ndarray:
-    """Devuelve un array [N, 3] con las columnas (B_v, B_h, |B|) en µT."""
+    """Returns an [N, 3] array with columns (B_v, B_h, |B|) in µT."""
     b = np.asarray(b, dtype=np.float64)
     d = unit(down)
     b_abs = np.linalg.norm(b, axis=-1)
@@ -33,7 +33,7 @@ def magnetic_components(b: np.ndarray, down: np.ndarray) -> np.ndarray:
 
 
 def interp_columns(t_src: np.ndarray, values: np.ndarray, t_dst: np.ndarray) -> np.ndarray:
-    """Interpolación lineal columna a columna de `values` [N, k] a los instantes `t_dst`."""
+    """Column-by-column linear interpolation of `values` [N, k] onto the times `t_dst`."""
     values = np.asarray(values, dtype=np.float64)
     if values.ndim == 1:
         return np.interp(t_dst, t_src, values)

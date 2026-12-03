@@ -1,10 +1,10 @@
-"""Manifiesto de datos compartidos (sha256 por fichero) para que los dos ordenadores tengan lo mismo.
+"""Shared-data manifest (sha256 per file) so both computers hold the same thing.
 
-- `make manifest` escribe `data/manifest.csv` con las grabaciones que hay en `data/`.
-- `make check-data` comprueba que están todas, con el mismo tamaño y hash.
+- `make manifest` writes `data/manifest.csv` with the recordings present in `data/`.
+- `make check-data` verifies they are all there, with the same size and hash.
 
-No entran en el manifiesto `data/interim/` (se regenera), `data/raw/shl/` (cada ordenador lo
-descarga con `make shl`) ni los CSV que ya van en git (`sessions.csv`, `label_fixes.csv`).
+Not included in the manifest: `data/interim/` (regenerated), `data/raw/shl/` (each computer
+downloads it with `make shl`), nor the CSVs already tracked in git (`sessions.csv`, `label_fixes.csv`).
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def write_manifest(root: Path) -> Path:
 def check_manifest(root: Path) -> int:
     path = root / "manifest.csv"
     if not path.is_file():
-        print(f"FALLO  no existe {path}: ejecutad 'make manifest' en el ordenador que tiene los datos")
+        print(f"FAIL   {path} does not exist: run 'make manifest' on the computer that has the data")
         return 1
     with path.open(newline="") as f:
         expected = {row["path"]: row for row in csv.DictReader(f)}
@@ -62,27 +62,27 @@ def check_manifest(root: Path) -> int:
     for rel, row in expected.items():
         file = root / rel
         if not file.is_file():
-            print(f"FALLO  falta {rel}")
+            print(f"FAIL   {rel} is missing")
             problems += 1
         elif file.stat().st_size != int(row["bytes"]) or sha256(file) != row["sha256"]:
-            print(f"FALLO  {rel} es distinto (tamaño o sha256)")
+            print(f"FAIL   {rel} differs (size or sha256)")
             problems += 1
     extra = sorted({p.relative_to(root).as_posix() for p in data_files(root)} - set(expected))
     for rel in extra:
-        print(f"AVISO  {rel} no está en el manifiesto (si es nuevo: make manifest y commit)")
+        print(f"WARN   {rel} is not in the manifest (if new: make manifest and commit)")
     ok = len(expected) - problems
-    print(f"{ok}/{len(expected)} ficheros coinciden con data/manifest.csv")
+    print(f"{ok}/{len(expected)} files match data/manifest.csv")
     return 1 if problems else 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Manifiesto de datos compartidos")
+    ap = argparse.ArgumentParser(description="Shared-data manifest")
     ap.add_argument("action", choices=["write", "check"])
     args = ap.parse_args(argv)
     root = data_dir()
     if args.action == "write":
         path = write_manifest(root)
-        print(f"Escrito {path} ({len(data_files(root))} ficheros)")
+        print(f"Wrote {path} ({len(data_files(root))} files)")
         return 0
     return check_manifest(root)
 

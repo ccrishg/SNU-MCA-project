@@ -39,34 +39,34 @@ def test_good_recording_is_ok(tmp_path):
 
 
 def test_no_rotation_recording_does_not_claim_calibration(tmp_path):
-    # Grabación de un lugar sin tramos `rot` y sin ser CAL/PILOT: al andar el campo cambia por
-    # la posición, así que el validador NO debe dar un veredicto de fichero calibrado (regresión
-    # del falso "OK calibrado ... al girar" que detectó el review de Batch 0-1).
+    # Recording of a place with no `rot` segments and not CAL/PILOT: while walking the field
+    # changes because of position, so the validator must NOT issue a calibrated-file verdict
+    # (regression of the false "OK calibrated ... when turning" caught by the Batch 0-1 review).
     rec = write_recording(
         tmp_path / "R1lib_A.zip",
-        rotate=(1e6, 1e6),  # nunca gira el móvil en un punto fijo
+        rotate=(1e6, 1e6),  # the phone never turns in a fixed spot
         annotations=[(1.0, "lib walk hand"), (30.0, "lib still hand")],
     )
     rep = check_recording(rec, plot=False)
-    assert rep.verdict in ("OK", "OK con avisos"), rep.lines
+    assert rep.verdict in ("OK", "OK with warnings"), rep.lines
     joined = "\n".join(rep.lines)
-    assert "no se puede determinar sin giros" in joined
-    assert not any("calibrado =" in ln and "al girar" in ln for ln in rep.lines)
-    assert "no se comprueba la invariancia" in joined
-    # El veredicto de calibración no debe contar ni como OK ni como FALLO.
-    assert all("calibrado =" not in f for f in rep.fails)
+    assert "cannot be determined without fixed-spot turning" in joined
+    assert not any("calibrated =" in ln and "when turning" in ln for ln in rep.lines)
+    assert "invariance not checked" in joined
+    # The calibration verdict must count neither as OK nor as FAIL.
+    assert all("calibrated =" not in f for f in rep.fails)
 
 
 def test_standardisation_on_fails(tmp_path):
     rep = check_recording(write_recording(tmp_path / "bad.zip", standardisation=True), plot=False)
-    assert rep.verdict == "FALLO"
+    assert rep.verdict == "FAIL"
     assert any("Standardise" in f for f in rep.fails)
-    assert any("B_v negativo" in f for f in rep.fails)
+    assert any("B_v negative" in f for f in rep.fails)
 
 
 def test_low_rate_fails(tmp_path):
     rep = check_recording(write_recording(tmp_path / "slow.zip", hz=20.0), plot=False)
-    assert rep.verdict == "FALLO"
+    assert rep.verdict == "FAIL"
 
 
 def test_find_zip_and_folder(tmp_path):
@@ -99,9 +99,9 @@ def test_magnetic_components_are_rotation_invariant():
 
 
 @pytest.mark.skipif(not Path(__file__).resolve().parents[2].joinpath("data", "samples").is_dir(),
-                    reason="no hay data/samples/")
+                    reason="no data/samples/")
 def test_team_samples_are_readable():
     samples = Path(__file__).resolve().parents[2] / "data" / "samples"
     for path in find_recordings(samples):
         rec = read_recording(path)
-        assert rec.tables, f"{path} no tiene CSV legibles"
+        assert rec.tables, f"{path} has no readable CSVs"

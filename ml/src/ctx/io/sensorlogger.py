@@ -1,22 +1,22 @@
-"""Lector de las exportaciones "CSV in Zip File" de Sensor Logger (iOS).
+"""Reader for the "CSV in Zip File" exports from Sensor Logger (iOS).
 
-Una grabación es un zip, o su carpeta descomprimida, con un CSV por sensor:
+A recording is a zip, or its unzipped folder, with one CSV per sensor:
 
-| Fichero | Contenido (iOS, "Standardise Units & Frames" desactivado) |
+| File | Contents (iOS, "Standardise Units & Frames" disabled) |
 |---|---|
-| Accelerometer.csv | aceleración SIN gravedad, m/s², convención iOS |
-| Gravity.csv | gravedad, m/s², convención iOS (boca arriba: z ≈ −9,81) |
-| Gyroscope.csv | velocidad angular, rad/s |
-| Magnetometer.csv / MagnetometerUncalibrated.csv | campo magnético, µT |
+| Accelerometer.csv | acceleration WITHOUT gravity, m/s², iOS convention |
+| Gravity.csv | gravity, m/s², iOS convention (face up: z ≈ −9.81) |
+| Gyroscope.csv | angular velocity, rad/s |
+| Magnetometer.csv / MagnetometerUncalibrated.csv | magnetic field, µT |
 | Orientation.csv | qx, qy, qz, qw, roll, pitch, yaw (x-north-z-vertical) |
 | Barometer.csv | relativeAltitude (m), pressure (hPa) |
 | Annotation.csv | text, millisecond_press_duration |
-| Metadata.csv | una fila: versión, dispositivo, plataforma, standardisation… |
+| Metadata.csv | one row: version, device, platform, standardisation… |
 
-- Las columnas se leen siempre por nombre, porque el orden cambia entre versiones (z, y, x).
-- `time` está en nanosegundos UNIX y cada sensor tiene sus propios timestamps.
-- Los tiempos relativos se calculan restando un `t0` entero antes de pasar a float, para no
-  perder precisión.
+- Columns are always read by name, because the order changes between versions (z, y, x).
+- `time` is in UNIX nanoseconds and each sensor has its own timestamps.
+- Relative times are computed by subtracting an integer `t0` before casting to float, so
+  precision is not lost.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ MOTION_KEYS = ("accelerometer", "gravity", "gyroscope", "orientation", "magnetom
 
 
 def sensor_key(filename: str) -> str | None:
-    """`MagnetometerUncalibrated.csv` -> `magnetometer_uncal`; ficheros desconocidos -> None."""
+    """`MagnetometerUncalibrated.csv` -> `magnetometer_uncal`; unknown files -> None."""
     stem = re.sub(r"[^a-z]", "", Path(filename).stem.lower())
     uncal = "uncalibrated" in stem
     base = stem.replace("uncalibrated", "")
@@ -84,7 +84,7 @@ class Recording:
         if not starts:
             starts = [int(df["time"].iloc[0]) for k, df in self.tables.items() if self.has(k)]
         if not starts:
-            raise ValueError(f"{self.name}: no hay ningún sensor con columna 'time'")
+            raise ValueError(f"{self.name}: no sensor has a 'time' column")
         return min(starts)
 
     def seconds(self, key: str) -> np.ndarray:
@@ -95,7 +95,7 @@ class Recording:
         df = self.tables[key]
         missing = [c for c in cols if c not in df.columns]
         if missing:
-            raise KeyError(f"{self.name}: {self.files.get(key, key)} no tiene las columnas {missing}")
+            raise KeyError(f"{self.name}: {self.files.get(key, key)} is missing columns {missing}")
         return self.seconds(key), df[list(cols)].to_numpy(np.float64)
 
     @property
@@ -118,7 +118,7 @@ class Recording:
 
     @property
     def annotations(self) -> pd.DataFrame:
-        """Anotaciones ordenadas, con `t` en segundos desde `t0_ns` y `text`."""
+        """Annotations in order, with `t` in seconds from `t0_ns` and `text`."""
         if not self.has("annotation"):
             return pd.DataFrame({"t": pd.Series(dtype=float), "text": pd.Series(dtype=str)})
         df = self.tables["annotation"]
@@ -164,7 +164,7 @@ def _is_member(name: str) -> bool:
 
 
 def read_recording(path: str | Path) -> Recording:
-    """Lee un zip de Sensor Logger, su carpeta descomprimida o un CSV suelto."""
+    """Reads a Sensor Logger zip, its unzipped folder or a standalone CSV."""
     path = Path(path)
     name = path.stem if path.is_file() else path.name
     rec = Recording(name=name, path=path)
@@ -180,21 +180,21 @@ def read_recording(path: str | Path) -> Recording:
     elif path.is_file() and path.suffix.lower() == ".csv":
         _add(rec, path.name, path.read_bytes())
     else:
-        raise FileNotFoundError(f"No es un zip, carpeta ni CSV de Sensor Logger: {path}")
+        raise FileNotFoundError(f"Not a Sensor Logger zip, folder or CSV: {path}")
     return rec
 
 
 def find_recordings(path: str | Path) -> list[Path]:
-    """Zips y carpetas de grabación dentro de `path` (o el propio `path`)."""
+    """Recording zips and folders inside `path` (or `path` itself)."""
     p = Path(path)
     if not p.exists():
-        raise FileNotFoundError(f"No existe: {p}")
+        raise FileNotFoundError(f"Does not exist: {p}")
     if p.is_file():
         return [p]
     top = {sensor_key(f.name) for f in p.glob("*.csv")}
     if top & {"metadata", "accelerometer", "magnetometer", "gravity"}:
         return [p]
-    # `shl/` guarda el dataset público SHL (zips enormes que no son grabaciones de Sensor Logger).
+    # `shl/` holds the public SHL dataset (huge zips that are not Sensor Logger recordings).
     def _skip(f: Path) -> bool:
         return f.name.startswith("._") or "shl" in (part.lower() for part in f.relative_to(p).parts)
 

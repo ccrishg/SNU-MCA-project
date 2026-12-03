@@ -1,8 +1,8 @@
-"""Códigos de anotación del protocolo de grabación (docs/DATA_PROTOCOL.md).
+"""Recording-protocol annotation codes (docs/DATA_PROTOCOL.md).
 
-Formato: `<lugar> <actividad> <posición>`, por ejemplo `lib still hand`.
-Cada anotación marca el estado desde ese instante hasta la siguiente.
-Especiales: `x` descarta el tramo hasta la siguiente anotación; `test` solo vale en el PILOT.
+Format: `<place> <activity> <placement>`, for example `lib still hand`.
+Each annotation marks the state from that instant until the next one.
+Specials: `x` discards the segment up to the next annotation; `test` is only valid in the PILOT.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ ACTIVITY_CODES = {
     "still": "still",
     "walk": "walking",
     "veh": "vehicle",
-    "rot": "rot",  # giro del móvil en un punto fijo: still para el lugar, no se usa en actividad
+    "rot": "rot",  # phone rotated in a fixed spot: still for the place, not used for activity
     "run": "running",
     "bike": "cycling",
 }
