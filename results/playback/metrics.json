@@ -1,0 +1,23 @@
+{
+  "lut": {
+    "final_regret_mean": 97.33333333333333,
+    "final_regret_std": 70.81305592112862,
+    "skip_rate_last_day": 0.32,
+    "recover_rate": 0.6333333333333333,
+    "recover_days_median_if_recovered": 0.0
+  },
+  "egreedy": {
+    "final_regret_mean": 66.5,
+    "final_regret_std": 27.69807454198456,
+    "skip_rate_last_day": 0.22499999999999998,
+    "recover_rate": 0.9666666666666667,
+    "recover_days_median_if_recovered": 0.0
+  },
+  "linucb": {
+    "final_regret_mean": 44.06666666666667,
+    "final_regret_std": 21.765313893644834,
+    "skip_rate_last_day": 0.19416666666666665,
+    "recover_rate": 1.0,
+    "recover_days_median_if_recovered": 0.0
+  }
+}

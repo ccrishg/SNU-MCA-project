@@ -81,6 +81,30 @@ struct BanditTests {
         for i in 0..<4 { #expect(abs(inv[i] - exp[i]) < 1e-9) }
     }
 
+    @Test("Swift LinUCB reproduces the Python golden cold-start scores within 1e-9")
+    func pythonParity() throws {
+        let url = try #require(Bundle.module.url(forResource: "bandit_cold_start", withExtension: "json",
+                                                 subdirectory: "Fixtures"))
+        let obj = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let lut = try #require(obj["lut"] as? [Int])
+        let cfg = try #require(obj["config"] as? [String: Any])
+        let n0 = (cfg["n0"] as? NSNumber)?.doubleValue ?? 2
+        let alpha = (cfg["alpha_ucb"] as? NSNumber)?.doubleValue ?? 0
+        let cases = try #require(obj["cases"] as? [[String: Any]])
+
+        let bandit = LinUCB(config: BanditConfig(alphaUcb: alpha, n0: n0),
+                            prior: OnboardingTable(moodForState: lut))
+        for c in cases {
+            let state = (c["state_index"] as? NSNumber)!.intValue
+            let expectedArm = (c["selected_arm"] as? NSNumber)!.intValue
+            let expectedScores = (c["scores"] as? [Any] ?? []).map { ($0 as? NSNumber)?.doubleValue ?? 0 }
+            let x = BanditContext.oneHot(JointState(index: state))
+            let got = bandit.scores(x)
+            for (g, e) in zip(got, expectedScores) { #expect(abs(g - e) < 1e-9) }
+            #expect(argmax(got) == expectedArm)
+        }
+    }
+
     @Test("State snapshot round-trips through Codable and reproduces scores")
     func persistence() throws {
         let bandit = LinUCB(config: BanditConfig(alphaUcb: 0.3), prior: activityLUT())

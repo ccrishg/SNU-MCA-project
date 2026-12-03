@@ -64,8 +64,9 @@ place:  # T9 (Cristina): train/evaluate the place 1D-CNN on the SNU magnetic fin
 fusion:  # T10 (Hugo): learn the HMM params, evaluate S0-S3, export fusion_params.json + results/fusion
 	$(PY) -m ctx.fusion.run $(ARGS)
 
-bandit:  # T11 (Cristina)
-	$(call pending,T11 bandit and simulator - Cristina)
+bandit:  # T11 (Cristina): LinUCB + user simulator, exports artifacts and the regret figure
+	$(PY) -m ctx.playback.simulate $(ARGS)
+	$(PY) -m ctx.playback.fixtures
 
 export: export-activity export-place
 
