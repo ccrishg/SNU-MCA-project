@@ -1,0 +1,115 @@
+%% Final report -- SKELETON (structure only).
+%% Mobile Computing and Its Applications (Fall 2026), CSE, Seoul National University.
+%%
+%% IMPORTANT: the deliverable's exact requirements (length limit, required sections, whether a demo
+%% video is needed, submission format) are NOT known to the agents. Nothing about them is assumed
+%% here. Confirm with the course staff / rubric, then adjust. See docs/OPEN_QUESTIONS.md.
+%%
+%% This reuses the M1 ACM template. The result tables are generated from results/ by `make tables`
+%% into paper/final/tables/*.tex and \input here, so the numbers never drift from the pipeline.
+%% Compile on Overleaf with the acmart class (pdfLaTeX), or `make report` if latexmk is installed.
+%%
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Context-Aware Music on the Phone: On-Device Activity and Place
+Recognition with ML-Assisted Fusion and Playback}
+
+\author{Hugo Aguilar Perea}
+\affiliation{\institution{Seoul National University, Dept.\ of CSE}\city{Seoul}\country{Republic of Korea}}
+\email{2026-81884}
+\author{Cristina Huanca Gonz\'alez}
+\affiliation{\institution{Seoul National University, Dept.\ of CSE}\city{Seoul}\country{Republic of Korea}}
+\email{2026-81549}
+\renewcommand{\shortauthors}{Aguilar Perea and Huanca Gonz\'alez}
+
+\begin{abstract}
+%% TODO: 1 paragraph. The app recognises activity (inertial, trained on SHL) and place
+%% (orientation-normalised magnetic fingerprint, self-collected at SNU) on-device, and selects
+%% music. In response to the proposal feedback, the lookup-table fusion is replaced by a calibrated
+%% HMM over the joint (activity, place) state and an on-device LinUCB bandit for playback; both are
+%% compared against the lookup-table baseline. Both classifiers are quantised with a measured
+%% before/after study.
+\end{abstract}
+
+\keywords{mobile sensing, on-device ML, human activity recognition, magnetic fingerprinting,
+model quantization, contextual bandit, Core~ML}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+%% TODO (both). Motivation (reuse M1), and state the two changes since the proposal:
+%% (1) activity trained on the public Sussex-Huawei Locomotion (SHL) dataset; place self-collected;
+%% (2) iOS-only (Swift/Core ML); the Android/TFLite option dropped.
+%% State the feedback explicitly and how the design answers it (ML-assisted fusion + playback).
+
+\section{Related Work}\label{sec:related}
+%% TODO. Reuse M1 refs (HAR, magnetic fingerprinting, quantization, pruning) and ADD: SHL dataset
+%% (Gjoreski 2018, Wang 2019), HMM fusion (Rabiner 1989; Bourlard \& Morgan 1994), calibration
+%% (Guo 2017), contextual bandits (Li 2010), context-aware music (Wang 2012; Kaminskas \& Ricci 2012).
+
+\section{System Design}\label{sec:design}
+%% TODO (both). Architecture figure (two CNNs -> temperature -> HMM over 25 joint states -> gate ->
+%% LinUCB -> playback). Define the 5 activities, 5 places (library/lecture/cafeteria/parking/other),
+%% 5 moods. Yaw-invariant magnetic features B_v,B_h,|B|. See the mermaid in docs/PLAN.md section 5.
+\begin{figure}[t]\centering
+%% TODO: architecture figure (adapt the M1 TikZ diagram; add HMM + bandit).
+\caption{System architecture.}\label{fig:arch}
+\end{figure}
+
+\subsection{Activity classifier (inertial, SHL)}\label{sec:activity}
+%% Hugo. 1D-CNN on 6 orientation-robust channels over 5 s windows; trained on SHL Hand.
+
+\subsection{Place classifier (magnetic, self-collected)}\label{sec:place}
+%% Cristina. 1D-CNN on (B_v,B_h,|B|); SNU rooms; note the logistic baseline ties it on this data.
+
+\subsection{ML-assisted fusion (the feedback response)}\label{sec:fusion}
+%% Hugo. Calibrated HMM over the joint state; emission with priors and kappa; change gate (theta,k).
+%% This is the core answer to the proposal feedback.
+
+\subsection{ML-assisted playback}\label{sec:playback}
+%% Cristina. LinUCB over moods with the onboarding LUT as cold-start prior; on-device learning.
+
+\section{Implementation}\label{sec:impl}
+%% TODO (both). iOS app (Swift, SwiftUI, Core ML); ContextCore package with Python-parity golden
+%% tests; Python training (PyTorch + coremltools). All inference and the bandit run on-device.
+
+\section{Evaluation}\label{sec:eval}
+%% TODO (both). Protocol: activity LOSO within User1 + cross-user (SHL Users 2,3); place
+%% leave-one-recording-out + cross-phone; fusion S0-S3 on place OOF + (synthetic) joint routines;
+%% playback regret vs lookup table in simulation; on-device latency (T16, pending device).
+
+\subsection{Recognition accuracy}
+\input{tables/activity_cv.tex}
+\input{tables/place_cv.tex}
+
+\subsection{Quantization (before/after)}
+\input{tables/quantization.tex}
+
+\subsection{Fusion vs lookup table}
+\input{tables/fusion.tex}
+%% Figure: results/fusion/timeline.png (truth vs S0 vs S3) -- the key figure for the feedback.
+
+\subsection{Playback policy}
+%% Figure: results/playback/regret.png.
+
+\section{Limitations}\label{sec:limits}
+%% TODO (both). One day of self-collected data; one visit per place per phone; only 4 of 5 place
+%% classes (no `other`); joint fusion routines are synthetic (no aligned activity+place data);
+%% uniform co-occurrence prior; tiny models so latency gains may be dominated by call overhead.
+
+\section{Conclusion}\label{sec:concl}
+%% TODO (both).
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../refs}
+
+\end{document}

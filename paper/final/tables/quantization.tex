@@ -1,0 +1,14 @@
+\begin{table}[t]\centering
+\caption{Quantization before/after (Mac).}\label{tab:quant}
+\begin{tabular}{llccc}\toprule
+Model & Variant & Size (KB) & Macro-F1 & vs PyTorch \\\midrule
+activity & fp32 & 134.5 & 0.901 & 1.000 \\
+ & fp16 & 72.0 & 0.901 & 0.999 \\
+ & w8 & 41.1 & 0.905 & 0.990 \\
+ & w8a8 & 45.1 & 0.910 & 0.969 \\
+\midrule
+place & fp32 & 17.7 & 0.859 & 1.000 \\
+ & fp16 & 12.8 & 0.858 & 0.999 \\
+ & w8 & 10.3 & 0.856 & 0.997 \\
+ & w8a8 & 13.6 & 0.849 & 0.967 \\
+\bottomrule\end{tabular}\end{table}

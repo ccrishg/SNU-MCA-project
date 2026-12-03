@@ -79,8 +79,13 @@ export-place:  # T9 (Cristina): Core ML variants (fp32/fp16/w8/w8a8) of the plac
 fixtures:  # golden fixtures for the Swift parity tests (features now; HMM/bandit added by T10/T11)
 	$(PY) -m ctx.fixtures
 
-tables:  # T16 (Hugo)
-	$(call pending,T16 quantization tables - Hugo)
+tables:  # LaTeX result tables from results/ into paper/final/tables/ (on-device latency added by T16)
+	$(PY) -m ctx.report_tables
 
-report:  # T19 (both)
-	$(call pending,T19 report - both)
+report: tables  # T19 (both): regenerate tables, then compile paper/final if latexmk is present
+	@if command -v latexmk >/dev/null 2>&1; then \
+		cd paper/final && latexmk -pdf report.tex; \
+	else \
+		echo "latexmk not installed. Tables regenerated in paper/final/tables/."; \
+		echo "Compile paper/final/report.tex on Overleaf (acmart, pdfLaTeX), or install MacTeX/BasicTeX."; \
+	fi
