@@ -58,8 +58,8 @@ ingest:  # T8 (Cristina): ingestion and labeling of the SNU recordings
 activity:  # T5 (Hugo): train/evaluate the activity 1D-CNN on SHL
 	$(PY) -m ctx.activity.train $(ARGS)
 
-place:  # T9 (Cristina)
-	$(call pending,T9 place CNN - Cristina)
+place:  # T9 (Cristina): train/evaluate the place 1D-CNN on the SNU magnetic fingerprint
+	$(PY) -m ctx.place.train $(ARGS)
 
 fusion:  # T10 (Hugo)
 	$(call pending,T10 HMM fusion - Hugo)
@@ -72,8 +72,8 @@ export: export-activity export-place
 export-activity:  # T6 (Hugo): Core ML variants (fp32/fp16/w8/w8a8) of the activity model
 	$(PY) -m ctx.activity.export $(ARGS)
 
-export-place:  # T9 (Cristina)
-	$(call pending,T9 Core ML of the place model - Cristina)
+export-place:  # T9 (Cristina): Core ML variants (fp32/fp16/w8/w8a8) of the place model
+	$(PY) -m ctx.place.export $(ARGS)
 
 fixtures:  # golden fixtures for the Swift parity tests (features now; HMM/bandit added by T10/T11)
 	$(PY) -m ctx.fixtures

@@ -1,0 +1,278 @@
+{
+  "classes": [
+    "library",
+    "lecture",
+    "cafeteria",
+    "parking",
+    "other"
+  ],
+  "present_classes": [
+    "library",
+    "lecture",
+    "cafeteria",
+    "parking"
+  ],
+  "note": "Only 4 of 5 place classes have data (no `other`); metrics are over the present classes. The 5th output is kept for the section-8 contract and is a dead logit. Each held-out recording is a single place, so per-fold macro-F1 (over 4 classes with 1 present) is not meaningful on its own; the pooled out-of-fold accuracy/macro-F1 is the headline LOSO number. Per-fold accuracy shows which recordings are hard (parking_hand_B and the short lecture-walking visits).",
+  "n_windows": 1160,
+  "class_counts_present": {
+    "library": 266,
+    "lecture": 342,
+    "cafeteria": 274,
+    "parking": 278
+  },
+  "cnn": {
+    "loso": {
+      "n_folds": 10,
+      "accuracy": 0.781896551724138,
+      "macro_f1": 0.7758008764714363,
+      "confusion_matrix": [
+        [
+          176,
+          13,
+          12,
+          65,
+          0
+        ],
+        [
+          11,
+          302,
+          29,
+          0,
+          0
+        ],
+        [
+          30,
+          0,
+          244,
+          0,
+          0
+        ],
+        [
+          91,
+          0,
+          2,
+          185,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "per_fold": [
+        {
+          "held_out": "cafe_hand_A",
+          "n": 137,
+          "accuracy": 0.9562043795620438,
+          "macro_f1": 0.48880597014925375
+        },
+        {
+          "held_out": "cafe_pocket_B",
+          "n": 137,
+          "accuracy": 0.8248175182481752,
+          "macro_f1": 0.452
+        },
+        {
+          "held_out": "library_7th_floor_A",
+          "n": 129,
+          "accuracy": 0.6511627906976745,
+          "macro_f1": 0.1971830985915493
+        },
+        {
+          "held_out": "library_7th_floor_B",
+          "n": 137,
+          "accuracy": 0.6715328467153284,
+          "macro_f1": 0.20087336244541482
+        },
+        {
+          "held_out": "parking_hand_B",
+          "n": 138,
+          "accuracy": 0.38405797101449274,
+          "macro_f1": 0.1849912739965096
+        },
+        {
+          "held_out": "parking_pocket_A",
+          "n": 140,
+          "accuracy": 0.9428571428571428,
+          "macro_f1": 0.4852941176470588
+        },
+        {
+          "held_out": "snu_commons_caminando_B",
+          "n": 43,
+          "accuracy": 0.5581395348837209,
+          "macro_f1": 0.23880597014925373
+        },
+        {
+          "held_out": "snu_commons_sentado_B",
+          "n": 129,
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        {
+          "held_out": "snucommons_sitting_A",
+          "n": 129,
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        {
+          "held_out": "snucommons_walking_A",
+          "n": 41,
+          "accuracy": 0.4878048780487805,
+          "macro_f1": 0.2185792349726776
+        }
+      ]
+    },
+    "cross_phone": {
+      "train_A_test_B": {
+        "n": 584,
+        "accuracy": 0.738013698630137,
+        "macro_f1": 0.7260728447560687,
+        "confusion_matrix": [
+          [
+            95,
+            8,
+            9,
+            25,
+            0
+          ],
+          [
+            2,
+            156,
+            14,
+            0,
+            0
+          ],
+          [
+            18,
+            3,
+            116,
+            0,
+            0
+          ],
+          [
+            71,
+            1,
+            2,
+            64,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "train_B_test_A": {
+        "n": 576,
+        "accuracy": 0.7916666666666666,
+        "macro_f1": 0.7798584626201444,
+        "confusion_matrix": [
+          [
+            71,
+            4,
+            9,
+            45,
+            0
+          ],
+          [
+            6,
+            142,
+            22,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            133,
+            0,
+            0
+          ],
+          [
+            29,
+            0,
+            1,
+            110,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "macro_f1_mean": 0.7529656536881065
+    }
+  },
+  "logistic_baseline": {
+    "loso": {
+      "accuracy": 0.7870689655172414,
+      "macro_f1": 0.7796164795967332,
+      "confusion_matrix": [
+        [
+          175,
+          9,
+          16,
+          66,
+          0
+        ],
+        [
+          15,
+          288,
+          39,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          267,
+          0,
+          0
+        ],
+        [
+          93,
+          1,
+          1,
+          183,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "cross_phone": {
+      "train_A_test_B": {
+        "accuracy": 0.7671232876712328,
+        "macro_f1": 0.7514605031052399
+      },
+      "train_B_test_A": {
+        "accuracy": 0.8194444444444444,
+        "macro_f1": 0.811429214060793
+      },
+      "macro_f1_mean": 0.7814448585830165
+    }
+  },
+  "temperature": 0.9164770841598511,
+  "config": {
+    "epochs": 30,
+    "batch": 64,
+    "lr": 0.001,
+    "device": "mps"
+  },
+  "wall_seconds": 22.5
+}

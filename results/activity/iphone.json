@@ -1,0 +1,73 @@
+{
+  "note": "SHL-trained activity CNN vs Apple CMMotionActivity on the SNU still/walk segments. No `veh` recordings in this dataset, so only still/walking are compared. Apple `unknown` excluded; ground truth is Apple at the window centre.",
+  "classes": [
+    "still",
+    "walking",
+    "running",
+    "cycling",
+    "vehicle"
+  ],
+  "n_windows": 963,
+  "accuracy": 0.9138110072689511,
+  "macro_f1": 0.9710667908816092,
+  "classes_present": [
+    "still",
+    "walking",
+    "cycling",
+    "vehicle"
+  ],
+  "confusion_matrix": [
+    [
+      176,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      704,
+      0,
+      81,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "apple_truth_counts": {
+    "still": 177,
+    "walking": 786
+  },
+  "used_recordings": [
+    "snucommons_sitting_A",
+    "snu_commons_sentado_B",
+    "snucommons_walking_A",
+    "snu_commons_caminando_B",
+    "cafe_hand_A",
+    "cafe_pocket_B",
+    "parking_pocket_A",
+    "parking_hand_B",
+    "library_7th_floor_A",
+    "library_7th_floor_B"
+  ],
+  "recordings_without_activity_csv": []
+}

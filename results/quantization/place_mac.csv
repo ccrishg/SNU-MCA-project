@@ -1,0 +1,5 @@
+variant,size_kb,accuracy,macro_f1,argmax_agree_vs_pytorch,path
+fp32,17.7,0.8638,0.8585,1.0,ios/ContextTunes/Resources/Models/place_fp32.mlpackage
+fp16,12.8,0.8629,0.8576,0.9991,ios/ContextTunes/Resources/Models/place_fp16.mlpackage
+w8,10.3,0.8612,0.8557,0.9974,ios/ContextTunes/Resources/Models/place_w8.mlpackage
+w8a8,13.6,0.856,0.849,0.9672,ios/ContextTunes/Resources/Models/place_w8a8.mlpackage
