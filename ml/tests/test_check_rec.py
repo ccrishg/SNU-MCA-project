@@ -38,6 +38,25 @@ def test_good_recording_is_ok(tmp_path):
     assert rep.plot is not None and rep.plot.is_file()
 
 
+def test_no_rotation_recording_does_not_claim_calibration(tmp_path):
+    # Grabación de un lugar sin tramos `rot` y sin ser CAL/PILOT: al andar el campo cambia por
+    # la posición, así que el validador NO debe dar un veredicto de fichero calibrado (regresión
+    # del falso "OK calibrado ... al girar" que detectó el review de Batch 0-1).
+    rec = write_recording(
+        tmp_path / "R1lib_A.zip",
+        rotate=(1e6, 1e6),  # nunca gira el móvil en un punto fijo
+        annotations=[(1.0, "lib walk hand"), (30.0, "lib still hand")],
+    )
+    rep = check_recording(rec, plot=False)
+    assert rep.verdict in ("OK", "OK con avisos"), rep.lines
+    joined = "\n".join(rep.lines)
+    assert "no se puede determinar sin giros" in joined
+    assert not any("calibrado =" in ln and "al girar" in ln for ln in rep.lines)
+    assert "no se comprueba la invariancia" in joined
+    # El veredicto de calibración no debe contar ni como OK ni como FALLO.
+    assert all("calibrado =" not in f for f in rep.fails)
+
+
 def test_standardisation_on_fails(tmp_path):
     rep = check_recording(write_recording(tmp_path / "bad.zip", standardisation=True), plot=False)
     assert rep.verdict == "FALLO"

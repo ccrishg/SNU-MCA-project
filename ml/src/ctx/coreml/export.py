@@ -82,7 +82,7 @@ def quantize_w8a8(mlmodel_fp16, calibration: np.ndarray):
     act = ct.optimize.coreml.experimental.OpActivationLinearQuantizerConfig(mode="linear_symmetric")
     config = ct.optimize.coreml.OptimizationConfig(global_config=act)
     samples = [{"x": calibration[i : i + 1].astype(np.float32)} for i in range(len(calibration))]
-    a8 = ct.optimize.coreml.experimental.linear_quantize_activations(mlmodel_fp16, config, samples)
+    a8 = ct.optimize.coreml.linear_quantize_activations(mlmodel_fp16, config, samples)
     return ct.optimize.coreml.linear_quantize_weights(a8, config=_weight_config())
 
 

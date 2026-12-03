@@ -194,9 +194,13 @@ def find_recordings(path: str | Path) -> list[Path]:
     top = {sensor_key(f.name) for f in p.glob("*.csv")}
     if top & {"metadata", "accelerometer", "magnetometer", "gravity"}:
         return [p]
-    found = sorted(f for f in p.rglob("*.zip") if not f.name.startswith("._"))
+    # `shl/` guarda el dataset público SHL (zips enormes que no son grabaciones de Sensor Logger).
+    def _skip(f: Path) -> bool:
+        return f.name.startswith("._") or "shl" in (part.lower() for part in f.relative_to(p).parts)
+
+    found = sorted(f for f in p.rglob("*.zip") if not _skip(f))
     for meta in sorted(p.rglob("Metadata.csv")):
-        if meta.parent != p and meta.parent not in found:
+        if meta.parent != p and meta.parent not in found and not _skip(meta):
             found.append(meta.parent)
     return found
 

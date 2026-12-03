@@ -197,16 +197,17 @@ def _check_magnetic(rec: Recording, rep: Report) -> dict | None:
     else:
         rep.ok(msg)
 
-    rot = _rotation_mask(rec, t_m)
     dt = np.median(np.diff(t_m)) if len(t_m) > 1 else 0.01
-    rot_s = float(rot.sum() * dt)
-    rep.stats["rotation_s"] = rot_s
-    use = rot if rot_s >= MIN_ROT_S else np.ones_like(rot)
-
+    # La invariancia y la detección del fichero calibrado solo tienen sentido girando el móvil
+    # en un punto fijo (tramos `rot`, o una grabación CAL/PILOT entera). Al andar el campo también
+    # cambia porque cambia la posición, así que no sirve. Por eso ambas usan la misma máscara `sel`.
     in_place, why = _in_place_mask(rec, t_m)
-    sel = rot & in_place
+    sel = _rotation_mask(rec, t_m) & in_place
     sel_s = float(sel.sum() * dt)
-    if sel_s >= MIN_ROT_S:
+    rep.stats["rotation_s"] = sel_s
+    have_rotation = sel_s >= MIN_ROT_S
+
+    if have_rotation:
         axis_std = float(np.mean(np.std(b[sel], axis=0)))
         bv_std, bh_std, babs_std = (float(np.std(c[sel])) for c in (b_v, b_h, b_abs))
         rep.stats.update(axis_std=axis_std, bv_std=bv_std, bh_std=bh_std)
@@ -227,27 +228,31 @@ def _check_magnetic(rec: Recording, rep: Report) -> dict | None:
 
     if rec.has("magnetometer_uncal"):
         t_u, bu = rec.vec("magnetometer_uncal")
-        rot_u = _rotation_mask(rec, t_u) if rot_s >= MIN_ROT_S else np.ones(len(t_u), dtype=bool)
-        std_cal = float(np.std(b_abs[use]))
-        std_unc = float(np.std(np.linalg.norm(bu, axis=1)[rot_u]))
-        rep.stats.update(std_abs_cal=std_cal, std_abs_uncal=std_unc)
         files = rec.files
-        if rot_s < MIN_ROT_S:
+        if not have_rotation:
+            # Sin giros en un punto fijo, comparar std|B| no distingue calibrado de sin calibrar:
+            # ambos varían al moverse. No se emite veredicto (era el falso OK que detectó el review).
             rep.info(
-                f"calibrado: no concluyente sin giros (std|B| {std_cal:.1f} µT en "
-                f"{files['magnetometer']} y {std_unc:.1f} µT en {files['magnetometer_uncal']})"
-            )
-        elif std_cal <= std_unc:
-            rep.ok(
-                f"calibrado = {files['magnetometer']} (std|B| al girar {std_cal:.1f} µT frente a "
-                f"{std_unc:.1f} µT en {files['magnetometer_uncal']})"
+                f"fichero calibrado: no se puede determinar sin giros en un punto fijo "
+                f"(presentes {files['magnetometer']} y {files['magnetometer_uncal']}; "
+                f"por defecto se usa {files['magnetometer']})"
             )
         else:
-            rep.warn(
-                f"{files['magnetometer']} varía más al girar ({std_cal:.1f} µT) que "
-                f"{files['magnetometer_uncal']} ({std_unc:.1f} µT): revisad cuál es el calibrado"
+            sel_u = _rotation_mask(rec, t_u) & _in_place_mask(rec, t_u)[0]
+            std_cal = float(np.std(b_abs[sel]))
+            std_unc = float(np.std(np.linalg.norm(bu, axis=1)[sel_u]))
+            rep.stats.update(std_abs_cal=std_cal, std_abs_uncal=std_unc)
+            if std_cal <= std_unc:
+                rep.ok(
+                    f"calibrado = {files['magnetometer']} (std|B| al girar {std_cal:.1f} µT frente a "
+                    f"{std_unc:.1f} µT en {files['magnetometer_uncal']})"
+                )
+            else:
+                rep.warn(
+                    f"{files['magnetometer']} varía más al girar ({std_cal:.1f} µT) que "
+                    f"{files['magnetometer_uncal']} ({std_unc:.1f} µT): revisad cuál es el calibrado"
             )
-    return {"t": t_m, "b": b, "comps": comps, "rot": rot}
+    return {"t": t_m, "b": b, "comps": comps, "sel": sel}
 
 
 def _check_annotations(rec: Recording, rep: Report) -> None:
@@ -278,7 +283,7 @@ def _plot(rec: Recording, mag: dict, out: Path) -> Path:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    t, b, comps, rot = mag["t"], mag["b"], mag["comps"], mag["rot"]
+    t, b, comps, rot = mag["t"], mag["b"], mag["comps"], mag["sel"]
     fig, axes = plt.subplots(3, 1, figsize=(11, 7), sharex=True)
     for j, lab in enumerate("xyz"):
         axes[0].plot(t, b[:, j], lw=0.8, label=f"B{lab} (ejes del móvil)")
