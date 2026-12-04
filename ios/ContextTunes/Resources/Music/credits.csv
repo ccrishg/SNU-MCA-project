@@ -1,0 +1,3 @@
+file,mood,title,artist,source_url,license
+# Example row (delete this line and fill in real tracks, 3-5 per mood):
+# calm/rain.m4a,calm,Rain,Kevin MacLeod,https://incompetech.com/...,CC BY 4.0

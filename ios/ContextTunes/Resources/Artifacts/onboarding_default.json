@@ -1,0 +1,46 @@
+{
+  "activity_mood": {
+    "still": "calm",
+    "walking": "relaxed",
+    "running": "energetic",
+    "cycling": "groove",
+    "vehicle": "commute"
+  },
+  "place_override": {
+    "library": "calm",
+    "lecture": "calm",
+    "cafeteria": "relaxed",
+    "parking": "commute"
+  },
+  "override_activities": [
+    "still",
+    "walking"
+  ],
+  "mood_for_state": [
+    0,
+    0,
+    1,
+    4,
+    0,
+    0,
+    0,
+    1,
+    4,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4
+  ]
+}

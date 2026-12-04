@@ -1,0 +1,16 @@
+{
+  "activity": [
+    "still",
+    "walking",
+    "running",
+    "cycling",
+    "vehicle"
+  ],
+  "place": [
+    "library",
+    "lecture",
+    "cafeteria",
+    "parking",
+    "other"
+  ]
+}
