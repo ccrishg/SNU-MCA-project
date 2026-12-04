@@ -1,0 +1,10 @@
+// Base build settings for the ContextTunes app target.
+// Select this file under Project > Info > Configurations in Xcode (T7).
+// It pulls in each developer's own signing via the gitignored Signing.local.xcconfig.
+
+#include? "Signing.local.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = com.snu.mca.contexttunes.$(BUNDLE_SUFFIX)
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 6
+CODE_SIGN_STYLE = Automatic
