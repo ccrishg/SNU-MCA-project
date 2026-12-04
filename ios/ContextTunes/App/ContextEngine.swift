@@ -24,7 +24,6 @@ final class ContextEngine: ObservableObject {
     private var buffer: [MotionSample] = []
     private let activityWin = 250   // 5 s @ 50 Hz
     private let placeWin = 100      // 10 s @ 10 Hz
-    private let hopSamples = 125    // 2.5 s @ 50 Hz
     private var sinceHop = 0
 
     init(variant: ModelVariant = .w8, computeUnits: CoreMLUnits = .all) throws {
@@ -46,10 +45,11 @@ final class ContextEngine: ObservableObject {
     func ingest(_ s: MotionSample) {
         magneticAccuracyLow = s.fieldAccuracy < 2
         buffer.append(s)
-        if buffer.count > 600 { buffer.removeFirst(buffer.count - 600) }  // keep ~6 s @ 100 Hz
+        // Keep ~11 s @ 100 Hz: the place window needs the last 10 s (resampled to 10 Hz).
+        if buffer.count > 1100 { buffer.removeFirst(buffer.count - 1100) }
         sinceHop += 1
-        // emit at ~ every 2.5 s of wall time (250 samples @ 100 Hz)
-        if sinceHop >= 250, buffer.count >= 500 {
+        // Emit every hop (2.5 s = 250 samples @ 100 Hz), once we have the full 10 s place window.
+        if sinceHop >= 250, buffer.count >= 1000 {
             sinceHop = 0
             step()
         }
@@ -71,8 +71,8 @@ final class ContextEngine: ObservableObject {
 
         let out = hmm.step(activityLogits: aLogits, placeLogits: pLogits)
         belief = out.belief
-        let s0 = JointState(JointState(index: argmaxJoint(aLogits, pLogits)).activity,
-                            JointState(index: argmaxJoint(aLogits, pLogits)).place)
+        // S0 baseline: lookup table over the per-window argmax (activity, place).
+        let s0 = JointState(index: argmaxJoint(aLogits, pLogits))
         latest = ContextEvent(timestamp: buffer.last?.t ?? 0, belief: out.belief,
                               mostLikely: out.belief.mostLikely, shouldSwitch: out.shouldSwitch,
                               baselineState: s0)

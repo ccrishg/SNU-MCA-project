@@ -40,7 +40,8 @@ final class MoodPlayer: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
     }
 
-    /// Called by the engine when the gate says the context changed.
+    /// Called by the engine when the gate says the context changed. A context-driven switch gives
+    /// NO reward (per the bandit contract) — we just re-select and play without recording a skip.
     func updateContext(_ belief: ContextBelief, forceSwitch: Bool) {
         lastBelief = belief
         let mood = bandit.selectMood(belief)
@@ -53,25 +54,35 @@ final class MoodPlayer: ObservableObject {
         guard let urls = tracks[mood], !urls.isEmpty else {
             currentMood = mood
             currentTitle = "(no tracks for \(mood.id))"
+            isPlaying = false
             return
         }
-        // If the previous track was skipped early, record a skip reward first.
-        recordSkipIfEarly()
         currentMood = mood
-        let items = urls.shuffled().map { AVPlayerItem(url: $0) }
+        let ordered = urls.shuffled()
+        let items = ordered.map { AVPlayerItem(url: $0) }
         let q = AVQueuePlayer(items: items)
         player = q
-        currentTitle = urls.first?.deletingPathExtension().lastPathComponent ?? "—"
+        currentTitle = ordered.first?.deletingPathExtension().lastPathComponent ?? "—"
         startTime = Date()
+        observeEndOfTrack(items.first)
         q.play()
         isPlaying = true
         updateNowPlaying()
     }
 
-    private func recordSkipIfEarly() {
-        guard let belief = lastBelief, let mood = currentMood, let start = startTime else { return }
-        let elapsed = Date().timeIntervalSince(start)
-        bandit.apply(feedback: .skip(withinSeconds: elapsed), playedArm: mood.rawValue, belief: belief)
+    private var endObserver: NSObjectProtocol?
+    /// When a track plays to the end, that is the main positive signal (listened-through -> reward 1).
+    private func observeEndOfTrack(_ item: AVPlayerItem?) {
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        guard let item else { return }
+        endObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let belief = self.lastBelief, let mood = self.currentMood else { return }
+                self.bandit.apply(feedback: .listenedThrough, playedArm: mood.rawValue, belief: belief)
+            }
+        }
     }
 
     func skip() {

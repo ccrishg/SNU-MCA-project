@@ -29,8 +29,9 @@ final class MotionSource: @unchecked Sendable {
 
     func start(hz: Double = 100, _ onSample: @escaping @Sendable (MotionSample) -> Void) {
         guard manager.isDeviceMotionAvailable else { return }
+        t0 = nil  // reset before updates begin; no handler is running yet, so this is safe
         manager.deviceMotionUpdateInterval = 1.0 / hz
-        queue.maxConcurrentOperationCount = 1
+        queue.maxConcurrentOperationCount = 1  // serial: the handler never runs concurrently with itself
         // xArbitraryCorrectedZVertical: magnetometer-corrected yaw, calibrated magnetic field.
         manager.startDeviceMotionUpdates(using: .xArbitraryCorrectedZVertical, to: queue) { [weak self] dm, _ in
             guard let self, let dm else { return }
@@ -56,6 +57,6 @@ final class MotionSource: @unchecked Sendable {
 
     func stop() {
         manager.stopDeviceMotionUpdates()
-        t0 = nil
+        // t0 is left untouched here (it is owned by the serial motion queue); start() resets it.
     }
 }

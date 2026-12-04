@@ -1,4 +1,5 @@
 // Minimal functional UI (polished later in T18). Three tabs: Now, Sensors, Lab.
+// All observed state lives on AppModel (mirrored from the engine/player) so SwiftUI redraws.
 
 import SwiftUI
 import ContextCore
@@ -24,15 +25,15 @@ struct NowView: View {
                     ContentUnavailableView("Models not loaded", systemImage: "exclamationmark.triangle",
                                            description: Text(err))
                 }
-                Text(model.player.currentMood?.id.capitalized ?? "—")
+                Text(model.moodName)
                     .font(.system(size: 44, weight: .bold))
-                Text(model.player.currentTitle).foregroundStyle(.secondary)
-                if let state = model.engine?.latest?.mostLikely {
+                Text(model.trackTitle).foregroundStyle(.secondary)
+                if let state = model.mostLikely {
                     Text("\(state.activity.id) · \(state.place.id)").font(.headline)
                 }
                 HStack(spacing: 16) {
-                    Button { model.player.skip() } label: { Label("Skip", systemImage: "forward.fill") }
-                    Button { model.player.like() } label: { Label("Like", systemImage: "heart.fill") }
+                    Button { model.skip() } label: { Label("Skip", systemImage: "forward.fill") }
+                    Button { model.like() } label: { Label("Like", systemImage: "heart.fill") }
                 }.buttonStyle(.bordered)
                 Button(model.running ? "Stop" : "Start") {
                     model.running ? model.stop() : model.start()
@@ -49,7 +50,7 @@ struct SensorsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let b = model.engine?.belief {
+                if let b = model.belief {
                     Section("Activity") {
                         ForEach(Array(Activity.allCases.enumerated()), id: \.offset) { i, a in
                             HStack { Text(a.id); Spacer(); Text(String(format: "%.2f", b.activityMarginal[i])) }
@@ -64,7 +65,7 @@ struct SensorsView: View {
                     ContentUnavailableView("No readings yet", systemImage: "waveform",
                                            description: Text("Tap Start on the Now tab."))
                 }
-                if model.engine?.magneticAccuracyLow == true {
+                if model.magneticAccuracyLow {
                     Label("Low magnetic accuracy — move the phone in a figure-8", systemImage: "info.circle")
                         .foregroundStyle(.orange)
                 }
@@ -79,17 +80,17 @@ struct LabView: View {
         NavigationStack {
             List {
                 Section("Fusion") {
-                    LabeledContent("Should switch", value: (model.engine?.latest?.shouldSwitch ?? false) ? "yes" : "no")
-                    if let s0 = model.engine?.latest?.baselineState {
+                    LabeledContent("Should switch", value: model.shouldSwitch ? "yes" : "no")
+                    if let s0 = model.baselineState {
                         LabeledContent("S0 (lookup)", value: "\(s0.activity.id)·\(s0.place.id)")
                     }
-                    if let s3 = model.engine?.latest?.mostLikely {
+                    if let s3 = model.mostLikely {
                         LabeledContent("S3 (HMM)", value: "\(s3.activity.id)·\(s3.place.id)")
                     }
                 }
                 Section("Override mood") {
                     ForEach(Array(Mood.allCases.enumerated()), id: \.offset) { _, m in
-                        Button(m.id.capitalized) { model.player.override(to: m) }
+                        Button(m.id.capitalized) { model.override(to: m) }
                     }
                 }
             }.navigationTitle("Lab")

@@ -13,8 +13,11 @@ final class ModelRunner {
     let outputName: String
 
     init(resource: String, computeUnits: MLComputeUnits = .all) throws {
-        // Xcode compiles activity_fp32.mlpackage -> activity_fp32.mlmodelc in the bundle.
-        guard let url = Bundle.main.url(forResource: resource, withExtension: "mlmodelc") else {
+        // Xcode compiles activity_fp32.mlpackage -> activity_fp32.mlmodelc. Resources is bundled as a
+        // folder reference (XCODE_SETUP.md step 5), so the compiled models live under Models/.
+        // Try the subdirectory first, then fall back to the bundle root for a flat layout.
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "mlmodelc", subdirectory: "Models")
+                ?? Bundle.main.url(forResource: resource, withExtension: "mlmodelc") else {
             throw NSError(domain: "ModelRunner", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "Missing compiled model \(resource).mlmodelc"])
         }
