@@ -108,26 +108,37 @@ walking$\to$relaxed, running$\to$energetic, cycling$\to$groove, vehicle$\to$comm
 overrides when the user is still or walking (e.g.\ library$\to$calm).
 
 \begin{figure}[t]\centering
+\resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[font=\scriptsize,
-    box/.style={draw,rounded corners,align=center,inner sep=2.5pt,minimum height=7mm},
+    box/.style={draw,rounded corners,align=center,inner sep=2pt,minimum height=8mm},
     >={Stealth[length=1.6mm]}]
-  \node[box] (imu) {Accel.\\+ gyro.};
-  \node[box,below=3mm of imu] (mag) {Magnet.\\+ gravity};
-  \node[box,right=3mm of imu] (ma) {Activity\\CNN, 5\,s};
-  \node[box,right=3mm of mag] (mb) {Place\\CNN, 10\,s};
-  \node[box,right=4mm of $(ma)!0.5!(mb)$] (hmm) {HMM\\25 states\\+ gate};
-  \node[box,right=4mm of hmm] (ucb) {LinUCB\\bandit};
-  \node[box,right=3mm of ucb] (music) {Music};
-  \node[box,above=3mm of ucb,dashed] (lut) {Onboarding\\table (prior)};
-  \draw[->] (imu)--(ma); \draw[->] (mag)--(mb);
-  \draw[->] (ma)--node[above,sloped,pos=.45]{$q_A$}(hmm); \draw[->] (mb)--node[below,sloped,pos=.45]{$q_L$}(hmm);
-  \draw[->] (hmm)--(ucb); \draw[->] (ucb)--(music); \draw[->] (lut)--(ucb);
-  \draw[->] (music.south) |- ++(0,-6mm) -| node[pos=.25,below]{skip / like / override} (ucb.south);
+  % Perception: two sensor rows feeding the two CNNs.
+  \node[box,minimum width=12mm] (imu) {Accel.\\+ gyro.};
+  \node[box,minimum width=12mm,below=4mm of imu] (mag) {Magnet.\\+ gravity};
+  \node[box,minimum width=14mm,right=5mm of imu] (ma) {Activity\\CNN (5\,s)};
+  \node[box,minimum width=14mm,right=5mm of mag] (mb) {Place\\CNN (10\,s)};
+  % Fusion: one tall HMM box spanning both rows, so its inputs are horizontal.
+  \coordinate (mid) at ($(ma.east)!0.5!(mb.east)$);
+  \node[box,minimum width=13mm,minimum height=20mm,right=5mm of mid] (hmm) {HMM\\25 joint\\states\\+ gate};
+  % Playback.
+  \node[box,minimum width=13mm,right=5mm of hmm] (ucb) {LinUCB\\bandit};
+  \node[box,minimum width=11mm,right=5mm of ucb] (music) {Music};
+  \node[box,dashed,above=5mm of ucb] (lut) {Onboarding\\table (prior)};
+  % Arrows.
+  \draw[->] (imu) -- (ma);
+  \draw[->] (mag) -- (mb);
+  \draw[->] (ma.east) -- node[above]{$q_A$} (ma.east -| hmm.west);
+  \draw[->] (mb.east) -- node[above]{$q_L$} (mb.east -| hmm.west);
+  \draw[->] (hmm) -- (ucb);
+  \draw[->] (ucb) -- (music);
+  \draw[->] (lut) -- (ucb);
+  \draw[->] (music.south) -- ++(0,-9mm) coordinate (fb) -| (ucb.south);
+  \node[below] at ($(fb)!0.5!(fb -| ucb.south)$) {skip / like / override};
   \begin{scope}[on background layer]
     \node[draw,dotted,rounded corners,fit=(ma)(mb),inner sep=2pt,
           label={[font=\tiny]below:quantized Core~ML (w8)}] {};
   \end{scope}
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{Architecture. Two quantized CNNs produce calibrated posteriors every 2.5\,s; an HMM fuses
 them over time and its gate decides when the music may change; a LinUCB bandit, initialised from the
 onboarding table, chooses the mood and learns from the user's feedback. Everything runs on the
