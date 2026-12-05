@@ -207,10 +207,11 @@ to 10.3\,KB ($1.7\times$) with a 0.3-point loss. Activation quantization brings 
 benefit: w8a8 is \emph{larger} than w8 (45.1 vs 41.1\,KB, because of the added quantize/dequantize
 operations), its agreement with PyTorch drops to about 97\%, and the place model loses 1 point. We
 therefore ship \textbf{w8} as the default variant in the app.
-%% TODO (T16): add the on-device latency table (median/P90 over 500 runs after 20 warm-up runs, per
-%% variant and compute unit: cpuOnly / cpuAndGPU / cpuAndNeuralEngine / all; load time separately;
-%% iPhone 17 Pro (A, iOS 27.2.1) and iPhone 17 (B, iOS 26.6.1)). Expect small differences: with
-%% models this small the call overhead likely dominates (see Limitations).
+\input{tables/quantization_ondevice.tex}
+%% TODO (T16): once results/ondevice/latency_*.json exist (`make tables`), describe Table~\ref{tab:latency}:
+%% median/P90 per variant and compute unit on iPhone 17 Pro (A, iOS 27.2.1) and iPhone 17 (B, iOS 26.6.1),
+%% load time, whether w8 is faster than fp32, and whether the Neural Engine helps at all for models
+%% this small (call overhead likely dominates; see Limitations).
 
 \subsection{Fusion vs lookup table}
 \input{tables/fusion.tex}

@@ -1,4 +1,4 @@
-"""Generate LaTeX result tables from results/ into paper/final/tables/*.tex (`make tables`).
+r"""Generate LaTeX result tables from results/ into paper/final/tables/*.tex (`make tables`).
 
 Keeps the report numbers in sync with the pipeline: the report \input{}s these files, so editing the
 prose never desynchronises the figures. Each table degrades to a 'not available yet' stub if its
@@ -97,6 +97,89 @@ def fusion() -> str:
     return "".join(out)
 
 
+UNIT_ORDER = ("cpuOnly", "cpuAndGPU", "cpuAndNeuralEngine", "all")
+UNIT_SHORT = {"cpuOnly": "CPU", "cpuAndGPU": "GPU", "cpuAndNeuralEngine": "ANE", "all": "All"}
+
+
+def load_ondevice_latency() -> list[dict]:
+    """All T16 reports exported by the app (results/ondevice/latency_*.json), sorted by device."""
+    d = results_dir() / "ondevice"
+    reports = [json.loads(p.read_text()) for p in sorted(d.glob("latency_*.json"))] if d.is_dir() else []
+    # Keep only the latest report per device (re-runs overwrite older ones).
+    latest: dict[str, dict] = {}
+    for r in reports:
+        if r["device"] not in latest or r["date"] > latest[r["device"]]["date"]:
+            latest[r["device"]] = r
+    return [latest[k] for k in sorted(latest)]
+
+
+def _device_label(report: dict) -> str:
+    os_ = report.get("os", "").replace("Version ", "iOS ").split(" (")[0]
+    build = "" if report.get("build") == "Release" else f", {report.get('build')}"
+    return f"{report['device']} ({os_}{build})"
+
+
+def quantization_ondevice() -> str:
+    """Median latency (ms) per model/variant/compute unit, one block per device (T16)."""
+    reports = load_ondevice_latency()
+    if not reports:
+        return _stub("on-device latency")
+    out = ["\\begin{table*}[t]\\centering\n"
+           "\\caption{On-device latency of one prediction, median (P90) in ms over 500 runs after 20 "
+           "warm-up runs; model load time for the \\emph{All} configuration.}\\label{tab:latency}\n"
+           "\\begin{tabular}{lll" + "c" * len(UNIT_ORDER) + "c}\\toprule\n"
+           "Device & Model & Variant & " + " & ".join(UNIT_SHORT[u] for u in UNIT_ORDER)
+           + " & Load (ms) \\\\\\midrule\n"]
+    for ri, rep in enumerate(reports):
+        by_key = {(r["model"], r["variant"], r["compute_units"]): r for r in rep["results"]}
+        first_row = True
+        for model in ("activity", "place"):
+            for vi, variant in enumerate(("fp32", "fp16", "w8", "w8a8")):
+                cells = []
+                for u in UNIT_ORDER:
+                    r = by_key.get((model, variant, u))
+                    cells.append(f"{r['median_ms']:.3f} ({r['p90_ms']:.3f})" if r else "--")
+                load = by_key.get((model, variant, "all"))
+                dev = _device_label(rep) if first_row else ""
+                name = model if vi == 0 else ""
+                load_cell = f"{load['load_ms']:.1f}" if load else "--"
+                out.append(f"{dev} & {name} & {variant} & " + " & ".join(cells)
+                           + f" & {load_cell} \\\\\n")
+                first_row = False
+        out.append("\\midrule\n" if ri < len(reports) - 1 else "")
+    out.append("\\bottomrule\\end{tabular}\\end{table*}\n")
+    return "".join(out)
+
+
+def quantization_markdown() -> str:
+    """results/quantization/table.md: Mac size/accuracy joined with the on-device medians (T16 demo)."""
+    lines = ["# Quantization before/after", "",
+             "Size and macro-F1 measured on the Mac (Core ML, held-out block; in-sample for the exported "
+             "model, so it measures the drift caused by quantization). Latency: median ms of one "
+             "prediction with compute units `all`, per device (T16).", ""]
+    reports = load_ondevice_latency()
+    header = ["Model", "Variant", "Size (KB)", "Macro-F1", "Agree vs PyTorch"] + \
+             [f"{_device_label(r)} median ms" for r in reports]
+    lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for which in ("activity", "place"):
+        p = results_dir() / "quantization" / f"{which}_mac.csv"
+        if not p.exists():
+            continue
+        with p.open() as f:
+            for r in csv.DictReader(f):
+                row = [which, r["variant"], f"{float(r['size_kb']):.1f}", f"{float(r['macro_f1']):.3f}",
+                       f"{float(r['argmax_agree_vs_pytorch']):.3f}"]
+                for rep in reports:
+                    hit = next((x for x in rep["results"] if x["model"] == which
+                                and x["variant"] == r["variant"] and x["compute_units"] == "all"), None)
+                    row.append(f"{hit['median_ms']:.3f}" if hit else "--")
+                lines.append("| " + " | ".join(row) + " |")
+    if not reports:
+        lines += ["", "_On-device latency pending (T16): run the benchmark in the app's Lab tab and copy "
+                  "the JSON to results/ondevice/._"]
+    return "\n".join(lines) + "\n"
+
+
 def run() -> list[str]:
     TABLES.mkdir(parents=True, exist_ok=True)
     files = {
@@ -104,10 +187,14 @@ def run() -> list[str]:
         "place_cv.tex": place_cv(),
         "quantization.tex": quantization(),
         "fusion.tex": fusion(),
+        "quantization_ondevice.tex": quantization_ondevice(),
     }
     for name, content in files.items():
         (TABLES / name).write_text(content)
-    return list(files)
+    md = results_dir() / "quantization" / "table.md"
+    md.parent.mkdir(parents=True, exist_ok=True)
+    md.write_text(quantization_markdown())
+    return list(files) + [str(md.relative_to(repo_root()))]
 
 
 def main() -> int:

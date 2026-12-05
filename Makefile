@@ -9,7 +9,7 @@ F ?= data
 ARGS ?=
 
 .PHONY: help setup lock requirements test smoke check-rec manifest check-data \
-        shl ingest activity place fusion bandit export export-activity export-place fixtures tables report
+        shl ingest activity place fusion bandit export export-activity export-place fixtures tables report walk
 
 define pending
 	@echo "Pending: $(1). See docs/PLAN.md and docs/PROGRESS.md."; exit 1
@@ -78,6 +78,9 @@ export-place:  # T9 (Cristina): Core ML variants (fp32/fp16/w8/w8a8) of the plac
 
 fixtures:  # golden fixtures for the Swift parity tests (features now; HMM/bandit added by T10/T11)
 	$(PY) -m ctx.fixtures
+
+walk:  # T20: live metrics of the acceptance walk from the app's session CSVs (default: all in results/ondevice/; or S=<csv>)
+	$(PY) -m ctx.ondevice.walk $(or $(S),$(wildcard results/ondevice/session_*.csv))
 
 tables:  # LaTeX result tables from results/ into paper/final/tables/ (on-device latency added by T16)
 	$(PY) -m ctx.report_tables
