@@ -6,14 +6,54 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7588297130C478D60077D849 /* ContextCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7588297030C478D60077D849 /* ContextCore */; };
+		7588297C30C479880077D849 /* MoodPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297730C479880077D849 /* MoodPlayer.swift */; };
+		7588297D30C479880077D849 /* ContextEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297330C479880077D849 /* ContextEngine.swift */; };
+		7588297E30C479880077D849 /* ContextTunesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297430C479880077D849 /* ContextTunesApp.swift */; };
+		7588297F30C479880077D849 /* LatencyBenchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297530C479880077D849 /* LatencyBenchmark.swift */; };
+		7588298030C479880077D849 /* MotionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297830C479880077D849 /* MotionSource.swift */; };
+		7588298130C479880077D849 /* ModelRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297630C479880077D849 /* ModelRunner.swift */; };
+		7588298230C479880077D849 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297930C479880077D849 /* RootView.swift */; };
+		7588298330C479880077D849 /* SessionLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297A30C479880077D849 /* SessionLogger.swift */; };
+		7588298430C479880077D849 /* Artifacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7588297230C479880077D849 /* Artifacts.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		7588295B30C2AC970077D849 /* ContextTunes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ContextTunes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7588297230C479880077D849 /* Artifacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Artifacts.swift; sourceTree = "<group>"; };
+		7588297330C479880077D849 /* ContextEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextEngine.swift; sourceTree = "<group>"; };
+		7588297430C479880077D849 /* ContextTunesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextTunesApp.swift; sourceTree = "<group>"; };
+		7588297530C479880077D849 /* LatencyBenchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatencyBenchmark.swift; sourceTree = "<group>"; };
+		7588297630C479880077D849 /* ModelRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRunner.swift; sourceTree = "<group>"; };
+		7588297730C479880077D849 /* MoodPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodPlayer.swift; sourceTree = "<group>"; };
+		7588297830C479880077D849 /* MotionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionSource.swift; sourceTree = "<group>"; };
+		7588297930C479880077D849 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		7588297A30C479880077D849 /* SessionLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLogger.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		758829A630C47A770077D849 /* Exceptions for "ContextTunes" folder in "ContextTunes" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"ContextTunes-Info.plist",
+			);
+			target = 7588295A30C2AC970077D849 /* ContextTunes */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7588295D30C2AC970077D849 /* ContextTunes */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				758829A630C47A770077D849 /* Exceptions for "ContextTunes" folder in "ContextTunes" target */,
+			);
 			path = ContextTunes;
+			sourceTree = "<group>";
+		};
+		7588299630C47A010077D849 /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +63,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7588297130C478D60077D849 /* ContextCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -34,6 +75,8 @@
 			children = (
 				7588295D30C2AC970077D849 /* ContextTunes */,
 				7588295C30C2AC970077D849 /* Products */,
+				7588297B30C479880077D849 /* App */,
+				7588299630C47A010077D849 /* Resources */,
 			);
 			sourceTree = "<group>";
 		};
@@ -43,6 +86,22 @@
 				7588295B30C2AC970077D849 /* ContextTunes.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		7588297B30C479880077D849 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7588297230C479880077D849 /* Artifacts.swift */,
+				7588297330C479880077D849 /* ContextEngine.swift */,
+				7588297430C479880077D849 /* ContextTunesApp.swift */,
+				7588297530C479880077D849 /* LatencyBenchmark.swift */,
+				7588297630C479880077D849 /* ModelRunner.swift */,
+				7588297730C479880077D849 /* MoodPlayer.swift */,
+				7588297830C479880077D849 /* MotionSource.swift */,
+				7588297930C479880077D849 /* RootView.swift */,
+				7588297A30C479880077D849 /* SessionLogger.swift */,
+			);
+			path = App;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -62,9 +121,11 @@
 			);
 			fileSystemSynchronizedGroups = (
 				7588295D30C2AC970077D849 /* ContextTunes */,
+				7588299630C47A010077D849 /* Resources */,
 			);
 			name = ContextTunes;
 			packageProductDependencies = (
+				7588297030C478D60077D849 /* ContextCore */,
 			);
 			productName = ContextTunes;
 			productReference = 7588295B30C2AC970077D849 /* ContextTunes.app */;
@@ -94,6 +155,9 @@
 			);
 			mainGroup = 7588295230C2AC970077D849;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7588296F30C478D60077D849 /* XCLocalSwiftPackageReference "../ContextCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7588295C30C2AC970077D849 /* Products */;
 			projectDirPath = "";
@@ -119,6 +183,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7588297C30C479880077D849 /* MoodPlayer.swift in Sources */,
+				7588297D30C479880077D849 /* ContextEngine.swift in Sources */,
+				7588297E30C479880077D849 /* ContextTunesApp.swift in Sources */,
+				7588297F30C479880077D849 /* LatencyBenchmark.swift in Sources */,
+				7588298030C479880077D849 /* MotionSource.swift in Sources */,
+				7588298130C479880077D849 /* ModelRunner.swift in Sources */,
+				7588298230C479880077D849 /* RootView.swift in Sources */,
+				7588298330C479880077D849 /* SessionLogger.swift in Sources */,
+				7588298430C479880077D849 /* Artifacts.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +329,8 @@
 				DEVELOPMENT_TEAM = TFFF2V8ZF4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ContextTunes-Info.plist";
+				INFOPLIST_KEY_NSMotionUsageDescription = "ContextTunes uses your movement to recognize your activity and choose music.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -273,7 +348,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -288,6 +363,8 @@
 				DEVELOPMENT_TEAM = TFFF2V8ZF4;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ContextTunes-Info.plist";
+				INFOPLIST_KEY_NSMotionUsageDescription = "ContextTunes uses your movement to recognize your activity and choose music.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -305,7 +382,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -332,6 +409,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7588296F30C478D60077D849 /* XCLocalSwiftPackageReference "../ContextCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../ContextCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7588297030C478D60077D849 /* ContextCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ContextCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7588295330C2AC970077D849 /* Project object */;
 }

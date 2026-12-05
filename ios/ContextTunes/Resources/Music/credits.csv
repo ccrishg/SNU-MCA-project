@@ -1,3 +1,16 @@
 file,mood,title,artist,source_url,license
-# Example row (delete this line and fill in real tracks, 3-5 per mood):
-# calm/rain.m4a,calm,Rain,Kevin MacLeod,https://incompetech.com/...,CC BY 4.0
+calm/Peace_of_Mind.mp3,calm,Peace of Mind,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=peace+of+mind,CC BY 3.0
+calm/Blue_Paint.mp3,calm,Blue Paint,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=blue+paint,CC BY 3.0
+calm/At_Rest.mp3,calm,At Rest,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=at+rest,CC BY 3.0
+relaxed/Local_Forecast_-_Elevator.mp3,relaxed,Local Forecast - Elevator,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=local+forecast,CC BY 3.0
+relaxed/Carefree.mp3,relaxed,Carefree,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=carefree,CC BY 3.0
+relaxed/George_Street_Shuffle.mp3,relaxed,George Street Shuffle,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=george+street+shuffle,CC BY 3.0
+commute/Fretless.mp3,commute,Fretless,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=fretless,CC BY 3.0
+commute/Wallpaper.mp3,commute,Wallpaper,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=wallpaper,CC BY 3.0
+commute/Hidden_Agenda.mp3,commute,Hidden Agenda,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=hidden+agenda,CC BY 3.0
+groove/Monkeys_Spinning_Monkeys.mp3,groove,Monkeys Spinning Monkeys,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=monkeys+spinning+monkeys,CC BY 3.0
+groove/Dubakupado.mp3,groove,Dubakupado,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=dubakupado,CC BY 3.0
+groove/Pamgaea.mp3,groove,Pamgaea,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=pamgaea,CC BY 3.0
+energetic/Hitman.mp3,energetic,Hitman,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=hitman,CC BY 3.0
+energetic/Exit_the_Premises.mp3,energetic,Exit the Premises,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=exit+the+premises,CC BY 3.0
+energetic/Rocket.mp3,energetic,Rocket,Kevin MacLeod,https://incompetech.com/music/royalty-free/index.html?keywords=rocket,CC BY 3.0
