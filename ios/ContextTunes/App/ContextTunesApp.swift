@@ -32,6 +32,12 @@ final class AppModel: ObservableObject {
     @Published var shouldSwitch = false
     @Published var magneticAccuracyLow = false
 
+    // Ground truth marked in the Lab tab during the acceptance walk (logged with every hop).
+    @Published var truthActivity: Activity?
+    @Published var truthPlace: Place?
+    @Published var sessionFileURL: URL?
+    private let logger = SessionLogger()
+
     init() {
         player = MoodPlayer()
         var eng: ContextEngine?
@@ -43,20 +49,29 @@ final class AppModel: ObservableObject {
     func start() {
         guard let engine else { return }
         running = true
+        logger.start()
+        sessionFileURL = logger.fileURL
         motion.start { [weak self] sample in
             Task { @MainActor in
                 guard let self else { return }
+                let previous = engine.latest?.timestamp
                 engine.ingest(sample)
+                // Act once per hop (every 2.5 s), not on every 100 Hz sample: `engine.latest` stays
+                // the same between hops, and re-applying it would re-trigger the player hundreds of
+                // times per gate event.
+                guard let event = engine.latest, event.timestamp != previous else { return }
                 self.refresh()
-                if let event = engine.latest, let belief = engine.belief {
-                    self.player.updateContext(belief, forceSwitch: event.shouldSwitch)
-                    self.refreshPlayer()
-                }
+                let moodBefore = self.player.currentMood
+                self.player.updateContext(event.belief, forceSwitch: event.shouldSwitch)
+                self.refreshPlayer()
+                self.logger.log(event: event, mood: self.player.currentMood,
+                                musicChanged: moodBefore != nil && self.player.currentMood != moodBefore,
+                                truthActivity: self.truthActivity, truthPlace: self.truthPlace)
             }
         }
     }
 
-    func stop() { motion.stop(); running = false }
+    func stop() { motion.stop(); logger.stop(); running = false }
 
     func skip() { player.skip(); refreshPlayer() }
     func like() { player.like() }

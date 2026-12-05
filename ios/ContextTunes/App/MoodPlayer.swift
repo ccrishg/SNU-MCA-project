@@ -42,10 +42,18 @@ final class MoodPlayer: ObservableObject {
 
     /// Called by the engine when the gate says the context changed. A context-driven switch gives
     /// NO reward (per the bandit contract) — we just re-select and play without recording a skip.
+    ///
+    /// Only the HMM gate may change the music (plus the very first selection): the belief moves a
+    /// little every hop, and re-selecting outside the gate would bring back the spurious switches the
+    /// HMM is there to remove. The gate also re-fires every k hops while the context is stable, so a
+    /// gate event only changes the music when the bandit now prefers a DIFFERENT mood (the Python
+    /// evaluation, ctx.fusion.metrics.music_change_hops, applies the same idea at the state level);
+    /// otherwise the track keeps playing.
     func updateContext(_ belief: ContextBelief, forceSwitch: Bool) {
         lastBelief = belief
+        guard currentMood == nil || forceSwitch else { return }
         let mood = bandit.selectMood(belief)
-        if forceSwitch || currentMood == nil || mood != currentMood {
+        if currentMood == nil || mood != currentMood {
             play(mood: mood)
         }
     }

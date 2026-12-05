@@ -10,7 +10,9 @@ import Foundation
 import ContextCore
 
 /// One resampled-ready sample in the common convention.
-struct MotionSample: Sendable {
+/// `nonisolated`: the app target defaults to MainActor isolation (SWIFT_DEFAULT_ACTOR_ISOLATION), but
+/// this struct is built on the CoreMotion queue.
+nonisolated struct MotionSample: Sendable {
     let t: Double          // seconds since start
     let a: Vector3         // total acceleration, m/s^2 (common/SHL sign)
     let w: Vector3         // gyroscope, rad/s
@@ -19,7 +21,10 @@ struct MotionSample: Sendable {
     let fieldAccuracy: Int // CMMagneticFieldCalibrationAccuracy rawValue
 }
 
-final class MotionSource: @unchecked Sendable {
+// `nonisolated` so the device-motion handler below is NOT inferred as MainActor-isolated (the
+// target's default isolation). It runs on `queue`; with Swift 6 runtime isolation checks a
+// MainActor-inferred handler would trap on the first sample.
+nonisolated final class MotionSource: @unchecked Sendable {
     private let manager = CMMotionManager()
     private let queue = OperationQueue()
     private let g0 = 9.80665

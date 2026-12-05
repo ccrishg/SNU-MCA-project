@@ -93,6 +93,24 @@ struct LabView: View {
                         Button(m.id.capitalized) { model.override(to: m) }
                     }
                 }
+                Section {
+                    Picker("Activity", selection: $model.truthActivity) {
+                        Text("—").tag(Activity?.none)
+                        ForEach(Activity.allCases, id: \.self) { a in Text(a.id).tag(Activity?.some(a)) }
+                    }
+                    Picker("Place", selection: $model.truthPlace) {
+                        Text("—").tag(Place?.none)
+                        ForEach(Place.allCases, id: \.self) { p in Text(p.id).tag(Place?.some(p)) }
+                    }
+                    if let url = model.sessionFileURL {
+                        ShareLink(item: url) { Label("Share session log (CSV)", systemImage: "square.and.arrow.up") }
+                    }
+                } header: {
+                    Text("Ground truth (walk)")
+                } footer: {
+                    Text("Set what you are really doing and where, every time it changes. Every 2.5 s hop is logged with S0, S3 and this ground truth.")
+                }
+                BenchmarkSection()
             }.navigationTitle("Lab")
         }
     }
