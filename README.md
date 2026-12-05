@@ -9,7 +9,7 @@ comparison of accuracy and latency.
 (inertial activity) and *where the user is* (orientation-normalised magnetic
 place fingerprint) on-device, and plays music matched to that context.
 
-**Status:** Milestone 1 — project proposal submitted (2-page ACM sigconf paper).
+**Status:** Milestone 2 — iOS app with music playback in 5 mood categories.
 
 **Plan de implementación (iOS):** [`docs/PLAN.md`](docs/PLAN.md) · grabaciones: [`docs/DATA_PROTOCOL.md`](docs/DATA_PROTOCOL.md) · prompts: [`docs/PROMPTS.md`](docs/PROMPTS.md)
 
@@ -23,6 +23,7 @@ place fingerprint) on-device, and plays music matched to that context.
 ## Milestones
 
 - [x] **M1** — Project proposal, 2-page ACM sigconf paper. Due Nov 7.
+- [x] **M2** — iOS app with context-aware music playback (calm, relaxed, energetic, groove, commute). Due Dec 6.
 
 ## Team
 
