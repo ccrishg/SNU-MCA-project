@@ -1,4 +1,5 @@
-%% Final report -- SKELETON (structure only).
+%% Final report -- full draft (5 Dec). Hugo wrote activity/fusion/quantization and drafted the rest;
+%% the place/playback/app paragraphs marked "DRAFT (Hugo) -- Cristina to review" are hers to edit.
 %% Mobile Computing and Its Applications (Fall 2026), CSE, Seoul National University.
 %%
 %% IMPORTANT: the deliverable's exact requirements (length limit, required sections, whether a demo
@@ -13,6 +14,8 @@
 
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 %% Figures are read straight from results/ (on Overleaf, upload results/fusion/timeline.png as fusion/timeline.png).
 \graphicspath{{../../results/}}
 
@@ -35,12 +38,18 @@ Recognition with ML-Assisted Fusion and Playback}
 \renewcommand{\shortauthors}{Aguilar Perea and Huanca Gonz\'alez}
 
 \begin{abstract}
-%% TODO: 1 paragraph. The app recognises activity (inertial, trained on SHL) and place
-%% (orientation-normalised magnetic fingerprint, self-collected at SNU) on-device, and selects
-%% music. In response to the proposal feedback, the lookup-table fusion is replaced by a calibrated
-%% HMM over the joint (activity, place) state and an on-device LinUCB bandit for playback; both are
-%% compared against the lookup-table baseline. Both classifiers are quantised with a measured
-%% before/after study.
+We present ContextTunes, an iOS app that picks music from two on-device signals: \emph{what the user is
+doing}, recognised from the inertial sensors, and \emph{where the user is}, recognised from a
+yaw-invariant magnetic fingerprint of the room. The activity CNN is trained on the public
+Sussex-Huawei Locomotion dataset and transfers to our iPhones (0.91 accuracy against Apple's own still/walking
+labels); the place CNN is trained on our own recordings in four campus rooms. In response to
+the proposal feedback, the lookup table that mapped the two predictions to a mood is replaced by two
+learned components: a calibrated hidden Markov model over the joint (activity, place) state with a
+change gate, which cuts spurious music switches from 132 to 19 per hour and raises place accuracy from
+0.78 to 0.90 on real data, and an on-device LinUCB bandit that learns from skips, likes and manual
+overrides, halving the regret of the static table on a simulated user whose tastes change. Both
+classifiers are quantized to int8 weights, losing at most 0.3 points of macro-F1, with a $3.3\times$
+smaller activity model, and everything runs on the phone.
 \end{abstract}
 
 \keywords{mobile sensing, on-device ML, human activity recognition, magnetic fingerprinting,
@@ -48,23 +57,82 @@ model quantization, contextual bandit, Core~ML}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
-%% TODO (both). Motivation (reuse M1), and state the two changes since the proposal:
-%% (1) activity trained on the public Sussex-Huawei Locomotion (SHL) dataset; place self-collected;
-%% (2) iOS-only (Swift/Core ML); the Android/TFLite option dropped.
-%% State the feedback explicitly and how the design answers it (ML-assisted fusion + playback).
+Choosing music is a manual chore. A listener who moves from a quiet library to a walk across campus
+and onto a bus has to stop and re-pick a playlist every time the situation changes, exactly when
+hands and attention are busy. Our proposal (Milestone~1) was an app that detects two aspects of the
+context on the phone, the activity from the inertial sensors and the place from the magnetic field,
+and plays music matched to it. Both signals reveal the user's routine and location, so all inference
+stays on the device, which also keeps the app working offline and reacting with low latency.
+
+The proposal combined the two predictions with a lookup table. The feedback was that \emph{``[what we] can enhance is the context fusion and playback, this part seems too simple as a
+look-up-table method. If this one can also be ML-assisted [it] will be interesting.''} This report answers it with two learned components that keep
+the table only as a prior and as the baseline (S0) in every comparison: a calibrated HMM that fuses
+the two classifiers over time (Section~\ref{sec:fusion}), and a contextual bandit that adapts the
+mood of each context to the user's feedback, on the phone (Section~\ref{sec:playback}).
+
+Two further changes since the proposal follow from what we could collect in the time available.
+First, the activity model is trained on the public SHL dataset~\cite{gjoreski2018shl} instead of
+self-collected data, which gives hours of labelled running, cycling and vehicle data that we could not
+record ourselves; the place model is still trained on our own recordings. Second, the app is iOS only
+(Swift, Core~ML); the Android/TFLite option was dropped because no Android device was provided.
 
 \section{Related Work}\label{sec:related}
-%% TODO. Reuse M1 refs (HAR, magnetic fingerprinting, quantization, pruning) and ADD: SHL dataset
-%% (Gjoreski 2018, Wang 2019), HMM fusion (Rabiner 1989; Bourlard \& Morgan 1994), calibration
-%% (Guo 2017), contextual bandits (Li 2010), context-aware music (Wang 2012; Kaminskas \& Ricci 2012).
+Inertial human-activity recognition (HAR) from phone accelerometers and gyroscopes ranges from
+windowed features with shallow classifiers to compact 1D CNNs~\cite{anguita2013har,wisdm2011}. The
+SHL dataset~\cite{gjoreski2018shl,wang2019shl} and its challenge series~\cite{wang2021shlreview} made
+locomotion and transportation-mode recognition reproducible across users and phone positions. Indoor
+places can be recognised without GPS because building steel distorts the Earth's magnetic field into
+a location-specific fingerprint~\cite{chung2011magnetic}. For fusion over time we rely on hidden
+Markov models~\cite{rabiner1989hmm} driven by neural-network posteriors turned into scaled
+likelihoods, as in hybrid speech recognisers~\cite{bourlard1994hybrid}; this requires calibrated
+probabilities, which modern networks do not produce without temperature
+scaling~\cite{guo2017calibration}. Context-aware music recommendation has long used activity and
+place as context~\cite{kaminskas2012music,wang2012contextmusic}, and contextual bandits such as
+LinUCB~\cite{li2010linucb} learn online from implicit feedback. Model compression for mobile
+inference, quantization in particular~\cite{jacob2018quant} and also pruning~\cite{han2015pruning},
+was covered in the course~\cite{cui2026pruning}. Our work combines these pieces in a single on-device
+app and measures each against the lookup-table design of the proposal.
 
 \section{System Design}\label{sec:design}
-%% TODO (both). Architecture figure (two CNNs -> temperature -> HMM over 25 joint states -> gate ->
-%% LinUCB -> playback). Define the 5 activities, 5 places (library/lecture/cafeteria/parking/other),
-%% 5 moods. Yaw-invariant magnetic features B_v,B_h,|B|. See the mermaid in docs/PLAN.md section 5.
+Figure~\ref{fig:arch} shows the pipeline. CoreMotion delivers device motion at 100\,Hz. Every hop of
+2.5\,s, the activity CNN classifies the last 5\,s of inertial data into \emph{still}, \emph{walking},
+\emph{running}, \emph{cycling} or \emph{vehicle}, and the place CNN classifies the last 10\,s of
+magnetic data into \emph{library} (reading room), \emph{lecture} (hall), \emph{cafeteria},
+\emph{parking} (underground) or \emph{other}. The two calibrated posteriors feed an HMM over the 25
+joint states, whose change gate decides \emph{when} the music may change; the bandit decides
+\emph{which} of five moods to play: \emph{calm}, \emph{relaxed}, \emph{energetic}, \emph{groove} and
+\emph{commute}. The onboarding table maps each activity to a mood (still$\to$calm,
+walking$\to$relaxed, running$\to$energetic, cycling$\to$groove, vehicle$\to$commute), with place
+overrides when the user is still or walking (e.g.\ library$\to$calm).
+
 \begin{figure}[t]\centering
-%% TODO: architecture figure (adapt the M1 TikZ diagram; add HMM + bandit).
-\caption{System architecture.}\label{fig:arch}
+\begin{tikzpicture}[font=\scriptsize,
+    box/.style={draw,rounded corners,align=center,inner sep=2.5pt,minimum height=7mm},
+    >={Stealth[length=1.6mm]}]
+  \node[box] (imu) {Accel.\\+ gyro.};
+  \node[box,below=3mm of imu] (mag) {Magnet.\\+ gravity};
+  \node[box,right=3mm of imu] (ma) {Activity\\CNN, 5\,s};
+  \node[box,right=3mm of mag] (mb) {Place\\CNN, 10\,s};
+  \node[box,right=4mm of $(ma)!0.5!(mb)$] (hmm) {HMM\\25 states\\+ gate};
+  \node[box,right=4mm of hmm] (ucb) {LinUCB\\bandit};
+  \node[box,right=3mm of ucb] (music) {Music};
+  \node[box,above=3mm of ucb,dashed] (lut) {Onboarding\\table (prior)};
+  \draw[->] (imu)--(ma); \draw[->] (mag)--(mb);
+  \draw[->] (ma)--node[above,sloped,pos=.45]{$q_A$}(hmm); \draw[->] (mb)--node[below,sloped,pos=.45]{$q_L$}(hmm);
+  \draw[->] (hmm)--(ucb); \draw[->] (ucb)--(music); \draw[->] (lut)--(ucb);
+  \draw[->] (music.south) |- ++(0,-6mm) -| node[pos=.25,below]{skip / like / override} (ucb.south);
+  \begin{scope}[on background layer]
+    \node[draw,dotted,rounded corners,fit=(ma)(mb),inner sep=2pt,
+          label={[font=\tiny]below:quantized Core~ML (w8)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture. Two quantized CNNs produce calibrated posteriors every 2.5\,s; an HMM fuses
+them over time and its gate decides when the music may change; a LinUCB bandit, initialised from the
+onboarding table, chooses the mood and learns from the user's feedback. Everything runs on the
+phone.}\label{fig:arch}
+\Description{Block diagram: inertial and magnetic inputs feed two CNNs, whose outputs feed an HMM
+with a gate, then a LinUCB bandit initialised from a lookup table, then music playback, with a
+feedback arrow from playback back to the bandit.}
 \end{figure}
 
 \subsection{Activity classifier (inertial, SHL)}\label{sec:activity}
@@ -105,7 +173,28 @@ the HMM (Section~\ref{sec:fusion}) consumes the calibrated posteriors $q_A=\math
 rather than the raw softmax.
 
 \subsection{Place classifier (magnetic, self-collected)}\label{sec:place}
-%% Cristina. 1D-CNN on (B_v,B_h,|B|); SNU rooms; note the logistic baseline ties it on this data.
+%% DRAFT (Hugo) -- Cristina to review.
+\paragraph{Data.} We recorded with Sensor Logger at 100\,Hz on two phones at once (A: iPhone~17 Pro,
+iOS~27.2.1; B: iPhone~17, iOS~26.6.1) on 3 December 2026: about 6 minutes in each of the four rooms,
+with the phone in the hand, in a pocket or on the table, plus 2 minutes walking inside the lecture
+hall. This gives 10 recordings (5 per phone) and 1{,}160 windows. The labels come from the session
+log, since every recording is a single place.
+
+\paragraph{Yaw-invariant fingerprint.} The proposal normalised the field with the full device
+rotation, $\mathbf B_{\text{fixed}}=R\,\mathbf B_{\text{device}}$. In practice the heading of the
+iOS reference frame is arbitrary between sessions, so we keep only the components referenced to
+gravity, which do not depend on the heading or on how the phone is held: the vertical component
+$B_v=\mathbf B\cdot\hat d$ (with $\hat d$ the unit gravity vector), the horizontal magnitude
+$B_h=\sqrt{\lVert\mathbf B\rVert^2-B_v^2}$ and the magnitude $\lVert\mathbf B\rVert$, from the
+calibrated magnetometer, resampled to 10\,Hz. In a calibration recording where the phone was turned
+in place, these features stayed within about 5\,\textmu T while the raw device axes swung by about
+22\,\textmu T.
+
+\paragraph{Model.} A 1D-CNN with two Conv1d layers (16 and 32 channels, kernel 5), global average
+pooling and a 5-way head classifies 10\,s windows (100 samples) with a 2.5\,s hop. As for activity,
+the standardisation is inside the network and a temperature ($T_L=0.92$) is fitted on out-of-fold
+logits. The \emph{other} output has no training data in this dataset; the HMM reaches it only
+through its transitions (Section~\ref{sec:fusion}).
 
 \subsection{ML-assisted fusion (the feedback response)}\label{sec:fusion}
 %% Hugo.
@@ -153,16 +242,43 @@ and evaluation, and golden tests assert that both agree within $10^{-6}$.
 %% results/fusion/metrics.json). If `make fusion` is re-run with the sweep, update these values.
 
 \subsection{ML-assisted playback}\label{sec:playback}
-%% Cristina. LinUCB over moods with the onboarding LUT as cold-start prior; on-device learning.
+%% DRAFT (Hugo) -- Cristina to review.
+A fixed table cannot learn that a particular user prefers, say, energetic music while walking to
+class. We treat the choice of mood as a contextual bandit~\cite{li2010linucb} with five arms (the
+moods). The context is the HMM belief itself, not its argmax, so uncertainty is passed on: $\mathbf
+x=[1,\,p(a),\,p(l),\,p(a,l)]\in\mathbb R^{36}$ (bias, the two marginals and the joint). Each arm $m$
+keeps a ridge regression $A_m=\lambda I+\sum\mathbf x\mathbf x^\top$, $\mathbf b_m=\sum r\,\mathbf x$, and
+the bandit plays $\arg\max_m \hat\theta_m^\top\mathbf x+\alpha\sqrt{\mathbf x^\top A_m^{-1}\mathbf x}$ with
+$\hat\theta_m=A_m^{-1}\mathbf b_m$, $\alpha=0.3$ and $\lambda=1$. To start from the user's onboarding
+choices instead of from scratch, the table is injected as $n_0=2$ pseudo-observations per joint
+state with reward 1 for its mood. Rewards come from implicit feedback: a skip within 30\,s gives 0,
+listening to the end or a like gives 1, and a manual change of mood gives 0 to the played mood and 1
+to the chosen one. Changes caused by the context itself give no reward. The update is a few
+$36\times36$ operations and runs on the phone.
 
 \section{Implementation}\label{sec:impl}
-%% TODO (both). iOS app (Swift, SwiftUI, Core ML); ContextCore package with Python-parity golden
-%% tests; Python training (PyTorch + coremltools). All inference and the bandit run on-device.
+Training and evaluation are in Python (PyTorch~2.7, \texttt{coremltools}~9.0) in a locked
+environment, and every result in this report is regenerated by one \texttt{make} target per stage;
+the tables are generated from the result files. The app is written in Swift with SwiftUI. The
+signal processing, feature extraction, HMM and bandit live in a pure-Swift package (ContextCore)
+whose 23 tests check that it reproduces the Python implementation on shared golden fixtures (features
+within $10^{-4}$, HMM within $10^{-6}$, bandit within $10^{-9}$), so the models are fed on the phone
+exactly as in training. The app reads CoreMotion device motion at 100\,Hz, converts it to the training
+conventions, runs the two Core~ML models (w8 by default) every 2.5\,s, and plays local
+Creative-Commons tracks with \texttt{AVQueuePlayer}, with background audio and lock-screen controls
+(the ``next'' button counts as a skip). Three tabs show the detected context and the mood playing
+(\emph{Now}), the live probabilities (\emph{Sensors}), and a \emph{Lab} view with the S0 and S3
+decisions side by side, a ground-truth log for field tests, and the latency benchmark. The bandit
+state is saved on the phone after every feedback event and can be reset to the onboarding table. No
+data leaves the phone.
 
 \section{Evaluation}\label{sec:eval}
-%% TODO (both). Protocol: activity LOSO within User1 + cross-user (SHL Users 2,3); place
-%% leave-one-recording-out + cross-phone; fusion S0-S3 on place OOF + (synthetic) joint routines;
-%% playback regret vs lookup table in simulation; on-device latency (T16, pending device).
+All splits keep whole recordings (or contiguous blocks) apart, to avoid the leakage of overlapping
+windows. Activity: contiguous-block cross-validation within SHL User~1 and a cross-user test on Users~2
+and~3. Place: leave-one-recording-out over the 10 recordings and a cross-phone test (train on one
+iPhone, test on the other). Fusion: S0--S3 on the place predictions of real recordings and on
+synthetic joint routines. Playback: regret against a simulated user. Efficiency: model size and
+on-device latency.
 
 \subsection{Recognition accuracy}
 \input{tables/activity_cv.tex}
@@ -185,6 +301,18 @@ To check that a model trained on SHL transfers to our phones, we ran it on the 1
 CMMotionActivity labels as reference. On the 963 windows where Apple reports still or walking, the
 accuracy is 0.914. Every still window but one is correct; the main error is 81 walking windows
 predicted as cycling, so retraining the last layer on iPhone data was not necessary.
+
+\paragraph{Place.} %% DRAFT (Hugo) -- Cristina to review.
+Leaving one recording out at a time, the place CNN reaches 0.782 accuracy and 0.776 macro-F1
+(Table~\ref{tab:place}); trained on one phone and tested on the other it keeps 0.753 macro-F1. The
+lecture hall and the cafeteria are recognised reliably, while the library and the underground parking
+are confused with each other (91 of 278 parking windows are predicted as library). The hardest
+recordings are a parking visit with the phone in the hand (0.38) and the two short walking visits in
+the lecture hall, which suggests that walking through a room samples a different part of its field
+than sitting in it. A logistic regression on the per-window mean and standard deviation of the three
+channels does as well as the CNN (0.780 macro-F1): with one visit per room, the fingerprint is mostly
+captured by the field's level, and the CNN brings no measurable gain. We keep the CNN because it
+plugs into the same calibration and quantization pipeline as the activity model.
 
 \subsection{Quantization (before/after)}
 \input{tables/quantization.tex}
@@ -251,15 +379,44 @@ macro-F1 (0.715 vs 0.584), i.e.\ calibrated emissions mainly help the rarer join
 synthetic (Section~\ref{sec:limits}).
 
 \subsection{Playback policy}
-%% Figure: results/playback/regret.png.
+\input{tables/playback.tex}
+%% DRAFT (Hugo) -- Cristina to review.
+The bandit cannot be evaluated offline on real users in the time available, so we use a simulated
+user. Its hidden preferences differ from the onboarding table in 30\% of the joint states and change
+again (20\% of the states) on day~6. It makes 40 decisions a day for 10 days, with contexts drawn
+from the S3 beliefs of the fusion evaluation. The user skips a wrong mood with probability 0.8 and a right one with
+0.1, and likes a right mood with probability 0.2. Table~\ref{tab:playback} reports
+the regret (number of wrong-mood decisions) over 30 seeds. The static table accumulates 97 wrong
+decisions and, in 37\% of the runs, never gets the skip rate back below 30\% after the change of
+taste. LinUCB more than halves the regret (44), always recovers, and ends with the lowest skip rate.
+It also beats an $\epsilon$-greedy learner (67), which explores blindly instead of where it is
+uncertain. LinUCB pays a small price on day~1, because it explores while the table does not.
 
 \section{Limitations}\label{sec:limits}
-%% TODO (both). One day of self-collected data; one visit per place per phone; only 4 of 5 place
-%% classes (no `other`); joint fusion routines are synthetic (no aligned activity+place data);
-%% uniform co-occurrence prior; tiny models so latency gains may be dominated by call overhead.
+\emph{Data.} All place data come from a single afternoon: one visit per room and phone, four rooms
+(the gym of the proposal was dropped) and no recordings of \emph{other}. The place results therefore
+measure recognition across phones and placements within a visit, not across days, and magnetic
+fingerprints can drift when furniture or parked cars move. Our recordings contain no vehicle
+segments, so the vehicle class is validated only on SHL. \emph{Fusion.} There is no recording with
+aligned activity and place labels, so the joint routines are synthetic, the place transitions are
+assumed rather than learned, and the activity--place co-occurrence is a uniform prior. Only the
+place-only fusion results are on real sequences. The live walk with the app (ground truth marked in
+the Lab tab) is the end-to-end check.
+%% TODO (T20): add the walk numbers (make walk) here or in Section 6.
+\emph{Playback.} The bandit is evaluated on a simulated user; its real benefit depends on how often
+people give feedback. \emph{Efficiency.} The quantization accuracy table is in-sample for the exported
+models, and with models of 10--135\,KB the per-call overhead of Core~ML may hide the differences
+between variants and compute units.
 
 \section{Conclusion}\label{sec:concl}
-%% TODO (both).
+ContextTunes recognises activity and place on the phone and turns them into music, with all
+inference, fusion and learning on the device. Following the feedback on the proposal, the lookup
+table became a prior and a baseline. A calibrated HMM with a change gate fuses the two classifiers
+over time and removes most of the music switches that a per-window table would make (132 to 19 per
+hour on real data). A LinUCB bandit adapts the moods to the user and halves the regret of the table
+when tastes differ or change. Quantization to int8 weights shrinks the activity model $3.3\times$ with
+no loss of macro-F1. The main open question is how these gains hold on longer, multi-day data with
+real activity and place transitions, which we would collect next.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../refs}

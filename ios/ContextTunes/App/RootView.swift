@@ -94,6 +94,11 @@ struct LabView: View {
                     }
                 }
                 Section {
+                    Button("Reset learning", role: .destructive) { model.resetLearning() }
+                } footer: {
+                    Text("Forget what the app learned from skips, likes and overrides, and go back to the onboarding table.")
+                }
+                Section {
                     Picker("Activity", selection: $model.truthActivity) {
                         Text("—").tag(Activity?.none)
                         ForEach(Activity.allCases, id: \.self) { a in Text(a.id).tag(Activity?.some(a)) }

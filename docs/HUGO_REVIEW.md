@@ -46,10 +46,10 @@ la cubren los golden tests (1e-4, 1e-6 y 1e-9).
 5. **Sin música, la app deja de sensar con la pantalla bloqueada.** iOS solo mantiene viva la app en
    segundo plano si suena audio, y con las carpetas `Music/` vacías no suena nada. Para el paseo
    (T20 exige que no haya huecos de más de 5 s con la pantalla bloqueada) hace falta música.
-6. **El estado del bandit no se guarda.** `MoodPlayer` crea un `LinUCB` nuevo en cada arranque y no
-   hay botón de "reset". T20 punto 6 pide que el estado se conserve al reiniciar y que "reset"
-   vuelva a la tabla. `BanditState` ya es `Codable`: falta guardarlo en Documents, por ejemplo al
-   pasar a segundo plano.
+6. ~~El estado del bandit no se guarda.~~ **Hecho en `hugo/t16-ondevice`:** se guarda en
+   `Application Support/bandit_state.json` tras cada feedback, y en Lab hay un botón **Reset
+   learning** que vuelve a la tabla. También he arreglado la carga de pistas: con `??`, un
+   resultado `m4a` vacío pero no `nil` ocultaba los `mp3`.
 7. **Detalles menores:**
    - `magneticAccuracyLow` avisa en cuanto la precisión no es `high` (`< 2`); quizá baste con `< 1`.
    - Se crea una `Task` en el MainActor por muestra (100/s). Funciona, pero se podría agrupar.
@@ -95,9 +95,13 @@ la cubren los golden tests (1e-4, 1e-6 y 1e-9).
 
 ## 4. Lo que queda (fuera de lo de Hugo)
 
-- Música CC (T15), la UI (T17/T18) y el bandit persistente (punto 6).
-- Secciones conjuntas del informe: abstract, introducción, figura de arquitectura, limitaciones y
-  conclusión. Las de Cristina: lugar, reproducción y app.
+- Música CC (T15) y la UI (T17/T18).
+- Informe: ya está completo en borrador. Las partes marcadas `DRAFT (Hugo) -- Cristina to review`
+  (lugar, reproducción y su evaluación) son de Cristina: revísalas y cámbialas a tu gusto. Hay dos
+  TODO que solo se rellenan con datos del móvil: T16 (latencia) y T20 (paseo).
+- `results/playback/metrics.json` estaba desfasado: decía 125 / 70,8 / 51,4, mientras que la figura
+  y `PROGRESS.md` daban 97 / 66 / 44. Lo he regenerado con el código actual (30 semillas,
+  determinista) y ahora coincide con `regret.png`. La tabla `tab:playback` sale de ahí.
 - No implementado del plan, y lo declaramos:
   - la precisión en el móvil con fixtures incluidos en la app; se usa la del Mac más el acuerdo con
     PyTorch;

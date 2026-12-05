@@ -97,3 +97,14 @@ def test_latency_tables_from_app_json(tmp_path, monkeypatch):
                                         "w8,41.1,0.90,0.905,0.99,x\n")
     md = report_tables.quantization_markdown()
     assert "| activity | w8 | 41.1 | 0.905 | 0.990 | 0.250 | 0.250 |" in md
+
+
+def test_playback_table(tmp_path, monkeypatch):
+    monkeypatch.setattr(report_tables, "results_dir", lambda: tmp_path)
+    assert "pending" in report_tables.playback()
+    (tmp_path / "playback").mkdir()
+    r = {"final_regret_mean": 44.07, "final_regret_std": 21.8, "skip_rate_last_day": 0.194,
+         "recover_rate": 1.0, "recover_days_median_if_recovered": 0.0}
+    (tmp_path / "playback" / "metrics.json").write_text(json.dumps({"linucb": r}))
+    tex = report_tables.playback()
+    assert "LinUCB (ours) & 44.1 $\\pm$ 21.8 & 0.19 & 100\\% \\\\" in tex

@@ -1,0 +1,8 @@
+\begin{table}[t]\centering
+\caption{Playback policies on the simulated user (30 seeds, 10 days, preferences change on day 6).}\label{tab:playback}
+\begin{tabular}{lccc}\toprule
+Policy & Regret & Skip rate (day 10) & Recovered \\\midrule
+Lookup table (S0, static) & 97.3 $\pm$ 70.8 & 0.32 & 63\% \\
+$\epsilon$-greedy & 66.5 $\pm$ 27.7 & 0.22 & 97\% \\
+LinUCB (ours) & 44.1 $\pm$ 21.8 & 0.19 & 100\% \\
+\bottomrule\end{tabular}\end{table}

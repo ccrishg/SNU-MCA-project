@@ -76,6 +76,7 @@ final class AppModel: ObservableObject {
     func skip() { player.skip(); refreshPlayer() }
     func like() { player.like() }
     func override(to mood: Mood) { player.override(to: mood); refreshPlayer() }
+    func resetLearning() { player.resetLearning() }
 
     private func refresh() {
         guard let engine else { return }

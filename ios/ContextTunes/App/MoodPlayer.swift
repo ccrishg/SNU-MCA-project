@@ -14,23 +14,55 @@ final class MoodPlayer: ObservableObject {
     @Published private(set) var isPlaying = false
 
     private var player: AVQueuePlayer?
-    private let bandit: LinUCB
+    private var bandit: LinUCB
     private var lastBelief: ContextBelief?
     private var startTime: Date?
     private var tracks: [Mood: [URL]] = [:]
 
     init() {
-        bandit = LinUCB(config: Artifacts.banditConfig(), prior: Artifacts.onboarding())
+        bandit = Self.loadBandit()
         loadTracks()
         configureSession()
         configureRemoteCommands()
     }
 
+    // MARK: Bandit persistence (T20: learning survives app restarts; reset returns to the table)
+
+    private static var stateURL: URL? {
+        try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                     appropriateFor: nil, create: true)
+            .appendingPathComponent("bandit_state.json")
+    }
+
+    /// The saved bandit if there is a compatible one, else a fresh bandit from the onboarding table.
+    private static func loadBandit() -> LinUCB {
+        let config = Artifacts.banditConfig()
+        if let url = stateURL, let data = try? Data(contentsOf: url),
+           let state = try? JSONDecoder().decode(BanditState.self, from: data),
+           state.dimension == BanditContext.dimension,
+           state.A.count == config.moods.count, state.b.count == config.moods.count {
+            return LinUCB(config: config, state: state)
+        }
+        return LinUCB(config: config, prior: Artifacts.onboarding())
+    }
+
+    private func saveBandit() {
+        guard let url = Self.stateURL, let data = try? JSONEncoder().encode(bandit.snapshot()) else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// Forget everything learned and go back to the onboarding table.
+    func resetLearning() {
+        if let url = Self.stateURL { try? FileManager.default.removeItem(at: url) }
+        bandit = LinUCB(config: Artifacts.banditConfig(), prior: Artifacts.onboarding())
+    }
+
     private func loadTracks() {
         for mood in Mood.allCases {
-            let urls = Bundle.main.urls(forResourcesWithExtension: "m4a", subdirectory: "Music/\(mood.id)")
-                ?? Bundle.main.urls(forResourcesWithExtension: "mp3", subdirectory: "Music/\(mood.id)")
-                ?? []
+            // m4a and mp3 together: with `??`, a non-nil but empty m4a result would hide the mp3s.
+            let urls = ["m4a", "mp3"].flatMap {
+                Bundle.main.urls(forResourcesWithExtension: $0, subdirectory: "Music/\(mood.id)") ?? []
+            }
             tracks[mood] = urls
         }
     }
@@ -89,6 +121,7 @@ final class MoodPlayer: ObservableObject {
             Task { @MainActor in
                 guard let self, let belief = self.lastBelief, let mood = self.currentMood else { return }
                 self.bandit.apply(feedback: .listenedThrough, playedArm: mood.rawValue, belief: belief)
+                self.saveBandit()
             }
         }
     }
@@ -97,17 +130,20 @@ final class MoodPlayer: ObservableObject {
         guard let belief = lastBelief, let mood = currentMood, let start = startTime else { return }
         bandit.apply(feedback: .skip(withinSeconds: Date().timeIntervalSince(start)),
                      playedArm: mood.rawValue, belief: belief)
+        saveBandit()
         if let b = lastBelief { play(mood: bandit.selectMood(b)) }
     }
 
     func like() {
         guard let belief = lastBelief, let mood = currentMood else { return }
         bandit.apply(feedback: .like, playedArm: mood.rawValue, belief: belief)
+        saveBandit()
     }
 
     func override(to mood: Mood) {
         guard let belief = lastBelief, let played = currentMood else { return }
         bandit.apply(feedback: .manualOverride(to: mood), playedArm: played.rawValue, belief: belief)
+        saveBandit()
         play(mood: mood)
     }
 

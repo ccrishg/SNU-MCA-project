@@ -97,6 +97,26 @@ def fusion() -> str:
     return "".join(out)
 
 
+def playback() -> str:
+    m = _load_json(results_dir() / "playback" / "metrics.json")
+    if not m:
+        return _stub("playback")
+    names = {"lut": "Lookup table (S0, static)", "egreedy": "$\\epsilon$-greedy",
+             "linucb": "LinUCB (ours)"}
+    out = ["\\begin{table}[t]\\centering\n"
+           "\\caption{Playback policies on the simulated user (30 seeds, 10 days, preferences change on "
+           "day 6).}\\label{tab:playback}\n"
+           "\\begin{tabular}{lccc}\\toprule\n"
+           "Policy & Regret & Skip rate (day 10) & Recovered \\\\\\midrule\n"]
+    for key, label in names.items():
+        if key in m:
+            r = m[key]
+            out.append(f"{label} & {r['final_regret_mean']:.1f} $\\pm$ {r['final_regret_std']:.1f} & "
+                       f"{r['skip_rate_last_day']:.2f} & {100 * r['recover_rate']:.0f}\\% \\\\\n")
+    out.append("\\bottomrule\\end{tabular}\\end{table}\n")
+    return "".join(out)
+
+
 UNIT_ORDER = ("cpuOnly", "cpuAndGPU", "cpuAndNeuralEngine", "all")
 UNIT_SHORT = {"cpuOnly": "CPU", "cpuAndGPU": "GPU", "cpuAndNeuralEngine": "ANE", "all": "All"}
 
@@ -187,6 +207,7 @@ def run() -> list[str]:
         "place_cv.tex": place_cv(),
         "quantization.tex": quantization(),
         "fusion.tex": fusion(),
+        "playback.tex": playback(),
         "quantization_ondevice.tex": quantization_ondevice(),
     }
     for name, content in files.items():
