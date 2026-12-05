@@ -85,9 +85,9 @@ def fusion() -> str:
     out = ["\\begin{table}[t]\\centering\n"
            "\\caption{Fusion vs lookup table (place-only, real OOF sequences). S0 is the proposal's "
            "lookup-table baseline.}\\label{tab:fusion}\n"
-           "\\begin{tabular}{lccc}\\toprule\nSystem & Place acc & Macro-F1 & Spurious switches/h \\\\\\midrule\n"]
-    names = {"S0": "S0 (lookup table)", "S1": "S1 (majority vote)",
-             "S2": "S2 (HMM, uncalibrated)", "S3": "S3 (HMM + gate)"}
+           "\\begin{tabular}{lccc}\\toprule\nSystem & Place acc. & Macro-F1 & Spurious/h \\\\\\midrule\n"]
+    names = {"S0": "S0 lookup table", "S1": "S1 majority vote",
+             "S2": "S2 HMM, uncalib.", "S3": "S3 HMM + gate"}
     for key, label in names.items():
         if key in real:
             r = real[key]
@@ -101,13 +101,12 @@ def playback() -> str:
     m = _load_json(results_dir() / "playback" / "metrics.json")
     if not m:
         return _stub("playback")
-    names = {"lut": "Lookup table (S0, static)", "egreedy": "$\\epsilon$-greedy",
-             "linucb": "LinUCB (ours)"}
+    names = {"lut": "Lookup table", "egreedy": "$\\epsilon$-greedy", "linucb": "LinUCB"}
     out = ["\\begin{table}[t]\\centering\n"
            "\\caption{Playback policies on the simulated user (30 seeds, 10 days, preferences change on "
            "day 6).}\\label{tab:playback}\n"
            "\\begin{tabular}{lccc}\\toprule\n"
-           "Policy & Regret & Skip rate (day 10) & Recovered \\\\\\midrule\n"]
+           "Policy & Regret & Skip, day 10 & Recovered \\\\\\midrule\n"]
     for key, label in names.items():
         if key in m:
             r = m[key]
@@ -200,8 +199,25 @@ def quantization_markdown() -> str:
     return "\n".join(lines) + "\n"
 
 
+FIGURES = TABLES.parent / "figures"
+FIGURE_SOURCES = {"timeline.png": ("fusion", "timeline.png")}
+
+
+def copy_figures() -> list[str]:
+    """Copy the report figures next to report.tex so paper/final is self-contained (Overleaf)."""
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    copied = []
+    for name, parts in FIGURE_SOURCES.items():
+        src = results_dir().joinpath(*parts)
+        if src.exists():
+            (FIGURES / name).write_bytes(src.read_bytes())
+            copied.append(name)
+    return copied
+
+
 def run() -> list[str]:
     TABLES.mkdir(parents=True, exist_ok=True)
+    copy_figures()
     files = {
         "activity_cv.tex": activity_cv(),
         "place_cv.tex": place_cv(),

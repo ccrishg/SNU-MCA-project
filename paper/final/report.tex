@@ -16,8 +16,10 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
-%% Figures are read straight from results/ (on Overleaf, upload results/fusion/timeline.png as fusion/timeline.png).
-\graphicspath{{../../results/}}
+%% Self-contained for Overleaf: upload the whole paper/final folder (report.tex, refs.bib, tables/,
+%% figures/). `make tables` refreshes tables/ and figures/ from results/.
+\graphicspath{{figures/}}
+\emergencystretch=1.5em
 
 \settopmatter{printacmref=false}
 \setcopyright{none}
@@ -206,7 +208,7 @@ $s=(a,l)$, with five activities $a$ and five places $l$ (the four SNU rooms plus
 25 states. Every hop of $\Delta=2.5$\,s both CNNs run on their latest window (5\,s for activity,
 10\,s for place), and the HMM updates its belief.
 
-\paragraph{Emission from calibrated classifiers.} Following the hybrid HMM/neural-network
+\paragraph{Emission from calibrated classifiers.} Following the hybrid HMM/\allowbreak neural-network
 approach~\cite{bourlard1994hybrid}, a discriminative posterior is turned into a scaled likelihood by
 dividing it by the class prior of its training set. With the temperature-calibrated
 posteriors $q_A$ and $q_L$ (Sections~\ref{sec:activity} and~\ref{sec:place}),
@@ -219,7 +221,9 @@ each emission dominate the transition model, which is precisely the lookup-table
 avoid.
 
 \paragraph{Learned transitions.} The transition factorises as
-$T\big((a,l)\!\to\!(a',l')\big)\propto P(a'\mid a)\,P(l'\mid l,a')\,C(a',l')$.
+\[
+T\big((a,l)\to(a',l')\big)\propto P(a'\mid a)\,P(l'\mid l,a')\,C(a',l').
+\]
 The activity part is \emph{learned from data}: from the SHL label stream we estimate the mean dwell
 time $\bar d_a$ of each activity and the empirical segment-to-segment transition frequencies, and set
 the per-hop self-transition to $P(a\mid a)=e^{-\Delta/\bar d_a}$ (the mean dwell ranges from 9\,min
@@ -345,11 +349,14 @@ therefore ship \textbf{w8} as the default variant in the app.
 \input{tables/fusion.tex}
 
 \begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{fusion/timeline.png}
+\includegraphics[width=\textwidth]{timeline.png}
 \caption{Place track over time: ground truth (black), lookup-table baseline S0 (orange) and the
 calibrated HMM with gate S3 (blue). Top: a synthetic multi-place routine assembled from real place
 predictions. Bottom: a real 6-minute cafeteria visit, where S0 changes the music twice for nothing
 and S3 stays on the correct place.}\label{fig:timeline}
+\Description{Two step plots of the place over time. In both, the orange lookup-table line jumps
+between places many times while the blue HMM line stays on the true place and changes only shortly
+after the true place changes.}
 \end{figure*}
 
 We compare four ways of turning window predictions into a music decision. \textbf{S0} is the
@@ -419,6 +426,6 @@ no loss of macro-F1. The main open question is how these gains hold on longer, m
 real activity and place transitions, which we would collect next.
 
 \bibliographystyle{ACM-Reference-Format}
-\bibliography{../refs}
+\bibliography{refs}
 
 \end{document}

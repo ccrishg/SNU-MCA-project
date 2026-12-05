@@ -107,4 +107,4 @@ def test_playback_table(tmp_path, monkeypatch):
          "recover_rate": 1.0, "recover_days_median_if_recovered": 0.0}
     (tmp_path / "playback" / "metrics.json").write_text(json.dumps({"linucb": r}))
     tex = report_tables.playback()
-    assert "LinUCB (ours) & 44.1 $\\pm$ 21.8 & 0.19 & 100\\% \\\\" in tex
+    assert "LinUCB & 44.1 $\\pm$ 21.8 & 0.19 & 100\\% \\\\" in tex
