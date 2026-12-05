@@ -13,6 +13,8 @@
 
 \usepackage{graphicx}
 \usepackage{booktabs}
+%% Figures are read straight from results/ (on Overleaf, upload results/fusion/timeline.png as fusion/timeline.png).
+\graphicspath{{../../results/}}
 
 \settopmatter{printacmref=false}
 \setcopyright{none}
@@ -66,14 +68,89 @@ model quantization, contextual bandit, Core~ML}
 \end{figure}
 
 \subsection{Activity classifier (inertial, SHL)}\label{sec:activity}
-%% Hugo. 1D-CNN on 6 orientation-robust channels over 5 s windows; trained on SHL Hand.
+%% Hugo.
+\paragraph{Data.} Instead of labelling hours of our own locomotion, the activity model is trained on
+the public Sussex-Huawei Locomotion (SHL) dataset~\cite{gjoreski2018shl,wang2019shl}, which provides
+continuously labelled smartphone IMU data from users moving through their daily routines. We use the
+\emph{Hand} phone position of User~1 (the training archive) and map the SHL locomotion labels onto
+our five activities: \emph{still}, \emph{walking}, \emph{running}, \emph{cycling} and \emph{vehicle}
+(SHL's car, bus, train and subway merged; the SHL \emph{null} label is dropped). The 100\,Hz signals
+are decimated to 50\,Hz and cut into 5\,s windows (250 samples); each window takes the majority SHL
+label. To keep the training set balanced we cap it at 6\,h per class, i.e.\ 21{,}600 windows (30\,h).
+Users~2 and~3 (the SHL validation archive) are never used for training and serve as a cross-user test.
+
+\paragraph{Orientation-robust features.} A phone in the hand or in a pocket has an arbitrary and
+changing orientation, so raw $x,y,z$ axes are not comparable across sessions. For each window we
+estimate the gravity direction as $\hat g = \bar{\mathbf a}/\lVert\bar{\mathbf a}\rVert$ (mean of the
+acceleration, including gravity) and project the acceleration $\mathbf a$ and the angular velocity
+$\boldsymbol\omega$ onto it, which gives six channels that do not depend on how the phone is held:
+\[
+\lVert\mathbf a\rVert,\; a_v=\mathbf a\cdot\hat g,\; a_h=\lVert\mathbf a-a_v\hat g\rVert,\;
+\lVert\boldsymbol\omega\rVert,\; \omega_v=\boldsymbol\omega\cdot\hat g,\;
+\omega_h=\lVert\boldsymbol\omega-\omega_v\hat g\rVert .
+\]
+On iOS, CoreMotion reports user acceleration and gravity separately and in units of $g$ with the
+opposite sign convention to SHL, so the app converts them to the SHL convention
+($\mathbf a=-(\mathbf a_{\text{user}}+\mathbf g)\cdot 9.81$\,m/s$^2$) and resamples to 50\,Hz before
+computing exactly the same features.
+
+\paragraph{Model.} The classifier is a small 1D-CNN: three Conv1d blocks with 32, 64 and 64 channels
+(kernels 7, 5 and 5), each followed by batch normalisation and ReLU, a global average pool and a
+5-way linear head. The per-channel standardisation (mean and standard deviation from the training
+data) is baked into the network as its first layer, so the exported Core~ML model takes the raw
+features and the app does not need to replicate the normalisation. We train it with class-weighted
+cross-entropy and Adam (learning rate $10^{-3}$, batch 128, 15 epochs). Finally, a single temperature
+$T_A=0.90$ is fitted by minimising the negative log-likelihood on a held-out block~\cite{guo2017calibration};
+the HMM (Section~\ref{sec:fusion}) consumes the calibrated posteriors $q_A=\mathrm{softmax}(z/T_A)$
+rather than the raw softmax.
 
 \subsection{Place classifier (magnetic, self-collected)}\label{sec:place}
 %% Cristina. 1D-CNN on (B_v,B_h,|B|); SNU rooms; note the logistic baseline ties it on this data.
 
 \subsection{ML-assisted fusion (the feedback response)}\label{sec:fusion}
-%% Hugo. Calibrated HMM over the joint state; emission with priors and kappa; change gate (theta,k).
-%% This is the core answer to the proposal feedback.
+%% Hugo.
+The proposal mapped the two per-window predictions directly to a mood through a lookup table. The
+feedback pointed out that this part was too simple. The table also has a practical problem: it
+trusts every 5--10\,s window on its own, so a single misclassified window changes the music. We
+replace it with a hidden Markov model (HMM) over the \emph{joint} context state
+$s=(a,l)$, with five activities $a$ and five places $l$ (the four SNU rooms plus \emph{other}), i.e.\
+25 states. Every hop of $\Delta=2.5$\,s both CNNs run on their latest window (5\,s for activity,
+10\,s for place), and the HMM updates its belief.
+
+\paragraph{Emission from calibrated classifiers.} Following the hybrid HMM/neural-network
+approach~\cite{bourlard1994hybrid}, a discriminative posterior is turned into a scaled likelihood by
+dividing it by the class prior of its training set. With the temperature-calibrated
+posteriors $q_A$ and $q_L$ (Sections~\ref{sec:activity} and~\ref{sec:place}),
+\[
+\log e_t(a,l)=\kappa\left(\log\frac{q_A(a)}{\pi_A(a)}+\log\frac{q_L(l)}{\pi_L(l)}\right),
+\]
+where $\pi_A$ and $\pi_L$ are the training class frequencies and $\kappa$ controls how much one window
+is trusted relative to the temporal prior. Calibration matters here: an over-confident CNN would make
+each emission dominate the transition model, which is precisely the lookup-table behaviour we want to
+avoid.
+
+\paragraph{Learned transitions.} The transition factorises as
+$T\big((a,l)\!\to\!(a',l')\big)\propto P(a'\mid a)\,P(l'\mid l,a')\,C(a',l')$.
+The activity part is \emph{learned from data}: from the SHL label stream we estimate the mean dwell
+time $\bar d_a$ of each activity and the empirical segment-to-segment transition frequencies, and set
+the per-hop self-transition to $P(a\mid a)=e^{-\Delta/\bar d_a}$ (the mean dwell ranges from 9\,min
+for walking to 60\,min for vehicle). For places, our recordings contain one continuous visit per
+room, so place transitions cannot be learned. We therefore assume a stay probability of $0.97$ per
+hop, let every change of room go through \emph{other} (corridors, outdoors), and almost forbid a
+change of place while the user is \emph{still} ($\varepsilon=10^{-3}$). The activity--place
+co-occurrence $C$ would require aligned activity and place labels, which we do not have, so it is a
+uniform Dirichlet(1) prior.
+
+\paragraph{Inference and change gate.} The belief is updated with the forward recursion of a
+standard HMM~\cite{rabiner1989hmm}, $\alpha_t\propto e_t\odot(T^{\top}\alpha_{t-1})$, computed in
+log space. A smooth belief is not enough for playback, since switching songs is itself costly for the
+listener. The music therefore changes only through a gate: the most likely joint state must keep a
+probability above $\theta$ for $k$ consecutive hops. We use $\kappa=1.5$, $\theta=0.6$ and $k=3$, so
+the gate needs at least $k\Delta=7.5$\,s of consistent evidence before switching. The whole
+recursion and the gate run in Swift on the phone (ContextCore); a Python twin is used for training
+and evaluation, and golden tests assert that both agree within $10^{-6}$.
+%% NOTE: the committed run used fixed kappa/theta/k (`--no-sweep`, sweep_trials = [] in
+%% results/fusion/metrics.json). If `make fusion` is re-run with the sweep, update these values.
 
 \subsection{ML-assisted playback}\label{sec:playback}
 %% Cristina. LinUCB over moods with the onboarding LUT as cold-start prior; on-device learning.
@@ -91,12 +168,86 @@ model quantization, contextual bandit, Core~ML}
 \input{tables/activity_cv.tex}
 \input{tables/place_cv.tex}
 
+\paragraph{Activity.} Neighbouring SHL windows overlap in time and are almost identical, so a random
+split would leak training data into the test set. We use instead a stratified \emph{contiguous-block}
+5-fold cross-validation within User~1: each class is cut into five contiguous blocks in recording
+order, and block $i$ goes to fold $i$. Table~\ref{tab:act} reports $0.790\pm0.029$ accuracy and
+$0.778\pm0.037$ macro-F1. On unseen users (SHL Users~2 and~3, 20{,}220 windows) the model reaches
+0.692 accuracy and 0.697 macro-F1. Running is almost perfect (98\% recall) and walking and cycling
+are mostly separated (cycling is confused with walking 11\% of the time). The dominant error is
+\emph{still} vs \emph{vehicle}: 27\% of still windows are predicted as vehicle and 40\% of vehicle
+windows as still. This is expected from inertial data alone, because trains and subways spend much of
+their time idling at stations or cruising smoothly, which is indistinguishable from standing. For our
+application the confusion is benign, since both contexts map to calm music.
+
+To check that a model trained on SHL transfers to our phones, we ran it on the 10 SNU recordings
+(both iPhones, hand, pocket and table placements) and compared it with Apple's own
+CMMotionActivity labels as reference. On the 963 windows where Apple reports still or walking, the
+accuracy is 0.914. Every still window but one is correct; the main error is 81 walking windows
+predicted as cycling, so retraining the last layer on iPhone data was not necessary.
+
 \subsection{Quantization (before/after)}
 \input{tables/quantization.tex}
 
+Both CNNs are converted from PyTorch to Core~ML with \texttt{coremltools} in four variants: fp32;
+fp16; \emph{w8}, int8 per-channel symmetric weights on top of fp16; and \emph{w8a8}, which also
+quantizes the activations to int8, calibrated on 256 training windows~\cite{jacob2018quant}. Because
+the networks are tiny, we lower the quantizer's weight threshold so that every convolution is
+actually quantized (with the default threshold most layers would stay in floating point).
+Table~\ref{tab:quant} compares the variants on a stratified held-out block. Two columns are
+reported: macro-F1 against the labels, and the fraction of windows whose predicted class matches the
+PyTorch model (``vs PyTorch''). The exported models are trained on all available data, so the
+absolute macro-F1 in this table is optimistic compared to the cross-validated figures of
+Table~\ref{tab:act}. The table measures what quantization \emph{changes}, not generalisation.
+
+Quantization meets the goal set in the proposal (at most 2 points of macro-F1 lost) for every
+variant. The activity model shrinks from 134.5\,KB (fp32) to 41.1\,KB with w8 ($3.3\times$) at no loss
+(0.901$\to$0.905), and still agrees with PyTorch on 99\% of the windows. The place model goes from 17.7
+to 10.3\,KB ($1.7\times$) with a 0.3-point loss. Activation quantization brings no further
+benefit: w8a8 is \emph{larger} than w8 (45.1 vs 41.1\,KB, because of the added quantize/dequantize
+operations), its agreement with PyTorch drops to about 97\%, and the place model loses 1 point. We
+therefore ship \textbf{w8} as the default variant in the app.
+%% TODO (T16): add the on-device latency table (median/P90 over 500 runs after 20 warm-up runs, per
+%% variant and compute unit: cpuOnly / cpuAndGPU / cpuAndNeuralEngine / all; load time separately;
+%% iPhone 17 Pro (A, iOS 27.2.1) and iPhone 17 (B, iOS 26.6.1)). Expect small differences: with
+%% models this small the call overhead likely dominates (see Limitations).
+
 \subsection{Fusion vs lookup table}
 \input{tables/fusion.tex}
-%% Figure: results/fusion/timeline.png (truth vs S0 vs S3) -- the key figure for the feedback.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fusion/timeline.png}
+\caption{Place track over time: ground truth (black), lookup-table baseline S0 (orange) and the
+calibrated HMM with gate S3 (blue). Top: a synthetic multi-place routine assembled from real place
+predictions. Bottom: a real 6-minute cafeteria visit, where S0 changes the music twice for nothing
+and S3 stays on the correct place.}\label{fig:timeline}
+\end{figure*}
+
+We compare four ways of turning window predictions into a music decision. \textbf{S0} is the
+proposal's lookup table applied to the per-window argmax; \textbf{S1} is a majority vote over the last
+$k$ windows; \textbf{S2} is the HMM without calibration ($T=1$, $\kappa=1$); and \textbf{S3} is the
+deployed calibrated HMM with gate. We measure accuracy and macro-F1 of the decided state, and
+\emph{spurious switches per hour}: changes of music with no true change of context within $\pm30$\,s.
+This last metric captures what a listener actually notices.
+
+\paragraph{Real data (place only).} Each SNU recording is a continuous visit to a single room, and
+we feed the HMM the out-of-fold place predictions of Section~\ref{sec:place}. Table~\ref{tab:fusion}
+shows that the temporal model fixes most of the isolated errors of the per-window classifier. Place
+accuracy rises from 0.782 (S0) to 0.896 (S3), and spurious switches fall $7\times$, from 132 to 19 per
+hour. A majority vote (S1) helps much less (93 per hour), because it has no notion of how likely a
+change of room is. Figure~\ref{fig:timeline} (bottom) shows a typical case.
+
+\paragraph{Synthetic joint routines.} Our recordings have no aligned activity and place labels, so
+the joint 25-state problem is evaluated on synthetic routines. Each routine concatenates real
+out-of-fold place segments in a plausible campus order, with \emph{other} stretches between rooms,
+and adds an activity track drawn from the SHL transition model. The routines are generated
+deterministically from fixed seeds. On these routines S3 reaches 0.884 joint accuracy (S0: 0.782) and
+cuts spurious switches from 115 to 16 per hour. It still detects true changes of context quickly:
+median delay 7.5\,s and P90 12.3\,s, with no change missed within the 120\,s limit. Calibration and
+$\kappa$ are what separate S3 from S2. On the place track the two are equivalent (real data:
+0.896 vs 0.903 accuracy, same 19 switches per hour), but on the joint state S3 has a much higher
+macro-F1 (0.715 vs 0.584), i.e.\ calibrated emissions mainly help the rarer joint states. These joint numbers are only indicative, because the routines are
+synthetic (Section~\ref{sec:limits}).
 
 \subsection{Playback policy}
 %% Figure: results/playback/regret.png.
