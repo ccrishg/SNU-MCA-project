@@ -52,9 +52,18 @@ def test_onboarding_default_overrides():
     assert MOODS[lut[joint_index("vehicle", "other")]] == "commute"
 
 
-def test_simulator_linucb_not_worse_than_lut():
-    from ctx.playback.simulate import run
-    summary = run(seeds=5, plot=False)
+def test_simulator_linucb_not_worse_than_lut(tmp_path, monkeypatch):
+    import ctx.playback.simulate as sim
+    # Write the 5-seed summary to tmp, not over results/playback/metrics.json (the 30-seed result the
+    # report uses); the S3 beliefs are still read from the real results/ folder.
+    real_results = sim.results_dir()
+    (tmp_path / "fusion").mkdir()
+    beliefs = real_results / "fusion" / "beliefs_S3.parquet"
+    if beliefs.exists():
+        (tmp_path / "fusion" / "beliefs_S3.parquet").symlink_to(beliefs)
+    monkeypatch.setattr(sim, "results_dir", lambda: tmp_path)
+    summary = sim.run(seeds=5, plot=False)
+    assert (tmp_path / "playback" / "metrics.json").exists()
     # LinUCB should adapt: final regret <= static LUT (allow a small slack for noise)
     assert summary["linucb"]["final_regret_mean"] <= summary["lut"]["final_regret_mean"] + 1e-6
 
