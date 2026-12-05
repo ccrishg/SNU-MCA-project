@@ -308,8 +308,10 @@ $0.778\pm0.037$ macro-F1. On unseen users (SHL Users~2 and~3, 20{,}220 windows) 
 are mostly separated (cycling is confused with walking 11\% of the time). The dominant error is
 \emph{still} vs \emph{vehicle}: 27\% of still windows are predicted as vehicle and 40\% of vehicle
 windows as still. This is expected from inertial data alone, because trains and subways spend much of
-their time idling at stations or cruising smoothly, which is indistinguishable from standing. For our
-application the confusion is benign, since both contexts map to calm music.
+their time idling at stations or cruising smoothly, which is indistinguishable from standing. It does
+matter for the music, since still maps to \emph{calm} and vehicle to \emph{commute}, and it is the main
+weakness of the activity model; the long vehicle dwell time learned by the HMM only smooths isolated
+errors, not long stretches of idling.
 
 To check that a model trained on SHL transfers to our phones, we ran it on the 10 SNU recordings
 (both iPhones, hand, pocket and table placements) and compared it with Apple's own

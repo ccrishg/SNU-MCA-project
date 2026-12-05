@@ -34,8 +34,8 @@ def activity_cv() -> str:
     return (
         "\\begin{table}[t]\\centering\n\\caption{Activity recognition (SHL).}\\label{tab:act}\n"
         "\\begin{tabular}{lcc}\\toprule\nProtocol & Accuracy & Macro-F1 \\\\\\midrule\n"
-        f"LOSO within User1 & {cv['accuracy_mean']:.3f} & {cv['macro_f1_mean']:.3f} \\\\\n"
-        f"Cross-user (Users 2,3) & {cu['accuracy']:.3f} & {cu['macro_f1']:.3f} \\\\\n"
+        f"Block CV within User 1 & {cv['accuracy_mean']:.3f} & {cv['macro_f1_mean']:.3f} \\\\\n"
+        f"Cross-user (Users 2, 3) & {cu['accuracy']:.3f} & {cu['macro_f1']:.3f} \\\\\n"
         "\\bottomrule\\end{tabular}\\end{table}\n"
     )
 
