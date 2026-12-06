@@ -12,6 +12,7 @@
 // The app target uses SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor, so the benchmark types are marked
 // `nonisolated` explicitly: the loop runs on a background task and must not touch the main actor.
 
+import Combine
 import CoreML
 import Foundation
 import SwiftUI
@@ -213,7 +214,7 @@ struct BenchmarkSection: View {
                 ShareLink(item: url) { Label("Share results JSON", systemImage: "square.and.arrow.up") }
             }
         } header: {
-            Text("Latency benchmark (T16)")
+            Text("Latency benchmark")
         } footer: {
             Text("Use a Release build, stop sensing first and keep the phone cool. 2 models × 4 variants × 4 compute units, 20 warm-up + 500 runs each.")
         }

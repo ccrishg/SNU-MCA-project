@@ -1,5 +1,6 @@
 // App entry point. Wires the motion source -> engine -> player and shows the Now / Sensors / Lab UI.
 
+import Combine
 import SwiftUI
 import ContextCore
 

@@ -3,6 +3,7 @@
 // Runs on the main actor for simplicity (sample rate is low after windowing); the heavy work is a
 // few tiny matrix ops and two sub-millisecond model calls.
 
+import Combine
 import CoreML
 import Foundation
 import ContextCore

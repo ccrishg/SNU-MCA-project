@@ -3,6 +3,7 @@
 // mode). Skips / listen-through / likes feed the bandit as rewards.
 
 import AVFoundation
+import Combine
 import Foundation
 import ContextCore
 import MediaPlayer
@@ -58,13 +59,34 @@ final class MoodPlayer: ObservableObject {
     }
 
     private func loadTracks() {
+        let exts = ["m4a", "mp3"]
         for mood in Mood.allCases {
-            // m4a and mp3 together: with `??`, a non-nil but empty m4a result would hide the mp3s.
-            let urls = ["m4a", "mp3"].flatMap {
+            // Preferred layout: a folder reference keeps the "Music/<mood>/" subdirectory in the
+            // bundle. m4a and mp3 together: with `??`, a non-nil but empty m4a result would hide
+            // the mp3s.
+            var urls = exts.flatMap {
                 Bundle.main.urls(forResourcesWithExtension: $0, subdirectory: "Music/\(mood.id)") ?? []
+            }
+            // Fallback for synchronized resource folders (Xcode 16), where the build flattens the
+            // subdirectories and every track lands at the bundle root. The files keep their
+            // "<mood>__" prefix, so we recover the mood from the file name.
+            if urls.isEmpty {
+                urls = exts.flatMap { Bundle.main.urls(forResourcesWithExtension: $0, subdirectory: nil) ?? [] }
+                    .filter { $0.lastPathComponent.hasPrefix("\(mood.id)__") }
             }
             tracks[mood] = urls
         }
+    }
+
+    /// Turn a bundled file name into a readable track title: drop the extension, strip the
+    /// "<mood>__" prefix used by the flattened layout, and turn underscores into spaces.
+    /// "calm__At_Rest.mp3" -> "At Rest".
+    private static func displayTitle(for url: URL) -> String {
+        var name = url.deletingPathExtension().lastPathComponent
+        if let range = name.range(of: "__") {
+            name = String(name[range.upperBound...])
+        }
+        return name.replacingOccurrences(of: "_", with: " ")
     }
 
     private func configureSession() {
@@ -102,7 +124,7 @@ final class MoodPlayer: ObservableObject {
         let items = ordered.map { AVPlayerItem(url: $0) }
         let q = AVQueuePlayer(items: items)
         player = q
-        currentTitle = ordered.first?.deletingPathExtension().lastPathComponent ?? "—"
+        currentTitle = ordered.first.map(Self.displayTitle) ?? "—"
         startTime = Date()
         observeEndOfTrack(items.first)
         q.play()

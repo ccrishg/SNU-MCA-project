@@ -54,7 +54,7 @@ nonisolated final class MotionSource: @unchecked Sendable {
                 w: Vector3(dm.rotationRate.x, dm.rotationRate.y, dm.rotationRate.z),
                 down: down,
                 field: Vector3(f.x, f.y, f.z),
-                fieldAccuracy: dm.magneticField.accuracy.rawValue
+                fieldAccuracy: Int(dm.magneticField.accuracy.rawValue)
             )
             onSample(sample)
         }
