@@ -148,6 +148,17 @@ final class MoodPlayer: ObservableObject {
         }
     }
 
+    /// Stop playback entirely. Used when the user stops the session: the music should not keep
+    /// playing once sensing is off. We only reset playback state; the learned bandit stays as is.
+    func stop() {
+        player?.pause()
+        player = nil
+        isPlaying = false
+        currentMood = nil
+        currentTitle = "—"
+        startTime = nil
+    }
+
     func skip() {
         guard let belief = lastBelief, let mood = currentMood, let start = startTime else { return }
         bandit.apply(feedback: .skip(withinSeconds: Date().timeIntervalSince(start)),

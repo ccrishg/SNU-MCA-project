@@ -72,7 +72,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func stop() { motion.stop(); logger.stop(); running = false }
+    func stop() { motion.stop(); logger.stop(); player.stop(); refreshPlayer(); running = false }
 
     func skip() { player.skip(); refreshPlayer() }
     func like() { player.like() }
