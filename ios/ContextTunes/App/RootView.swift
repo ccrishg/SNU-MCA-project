@@ -33,8 +33,31 @@ struct NowView: View {
                 }
                 HStack(spacing: 16) {
                     Button { model.skip() } label: { Label("Skip", systemImage: "forward.fill") }
-                    Button { model.like() } label: { Label("Like", systemImage: "heart.fill") }
+                    Button { model.like() } label: {
+                        Label("Like", systemImage: model.isLiked ? "heart.fill" : "heart")
+                    }
+                    .tint(model.isLiked ? .pink : nil)
                 }.buttonStyle(.bordered)
+                // Manual mood selection: overrides the context-chosen mood and teaches the bandit
+                // (reward 0 to the old mood, 1 to the chosen one). The context gate still changes the
+                // mood on its own when it is not overridden.
+                Menu {
+                    ForEach(Mood.allCases, id: \.self) { m in
+                        Button {
+                            model.override(to: m)
+                        } label: {
+                            if model.moodName == m.id.capitalized {
+                                Label(m.id.capitalized, systemImage: "checkmark")
+                            } else {
+                                Text(m.id.capitalized)
+                            }
+                        }
+                    }
+                } label: {
+                    Label("Change mood", systemImage: "slider.horizontal.3")
+                }
+                .buttonStyle(.bordered)
+                .disabled(!model.running)
                 Button(model.running ? "Stop" : "Start") {
                     model.running ? model.stop() : model.start()
                 }.buttonStyle(.borderedProminent)
@@ -79,14 +102,18 @@ struct LabView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Fusion") {
+                Section {
                     LabeledContent("Should switch", value: model.shouldSwitch ? "yes" : "no")
                     if let s0 = model.baselineState {
-                        LabeledContent("S0 (lookup)", value: "\(s0.activity.id)·\(s0.place.id)")
+                        LabeledContent("Baseline (lookup)", value: "\(s0.activity.id)·\(s0.place.id)")
                     }
                     if let s3 = model.mostLikely {
-                        LabeledContent("S3 (HMM)", value: "\(s3.activity.id)·\(s3.place.id)")
+                        LabeledContent("Fusion (HMM)", value: "\(s3.activity.id)·\(s3.place.id)")
                     }
+                } header: {
+                    Text("Context fusion")
+                } footer: {
+                    Text("Baseline is the simple per-window lookup; Fusion is the calibrated HMM that smooths it over time. Both are logged so we can compare them (S0 vs S3 in the paper).")
                 }
                 Section("Override mood") {
                     ForEach(Array(Mood.allCases.enumerated()), id: \.offset) { _, m in
@@ -113,10 +140,43 @@ struct LabView: View {
                 } header: {
                     Text("Ground truth (walk)")
                 } footer: {
-                    Text("Set what you are really doing and where, every time it changes. Every 2.5 s hop is logged with S0, S3 and this ground truth.")
+                    Text("Set what you are really doing and where, every time it changes. Every 2.5 s hop is logged with the baseline (S0), the fusion (S3) and this ground truth.")
                 }
                 BenchmarkSection()
+                HowItWorksSection()
             }.navigationTitle("Lab")
         }
+    }
+}
+
+/// Plain-language explanation of the on-device learning and the playback controls, for the demo.
+struct HowItWorksSection: View {
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("The app learns which of the five moods you prefer in each context (your activity and place). It starts from an onboarding table and adapts on the phone with a LinUCB contextual bandit — no data leaves the device.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider()
+                label("Skip", "Plays the next song of the same mood. A skip in the first 30 s tells the app you did not like that mood here; after 30 s it counts as a listen.")
+                label("Like", "Marks the current song and rewards the current mood, so that mood is preferred more in this context. The preference is per mood, not per song.")
+                label("Change mood", "Manually picks a mood: the app lowers the mood that was playing and raises the one you chose. Otherwise the mood changes on its own when your context changes.")
+                label("Listen to the end", "Counts as a positive signal for the current mood, like a like.")
+                label("Reset learning", "Forgets everything learned from skips, likes and overrides, and returns to the onboarding table.")
+            }
+            .font(.footnote)
+            .padding(.vertical, 4)
+        } header: {
+            Text("How learning works")
+        }
+    }
+
+    private func label(_ title: String, _ body: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.footnote.weight(.semibold))
+            Text(body)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -27,6 +27,7 @@ final class AppModel: ObservableObject {
     // Mirrored state so SwiftUI redraws (nested ObservableObjects are not observed transitively).
     @Published var moodName: String = "—"
     @Published var trackTitle: String = "—"
+    @Published var isLiked = false
     @Published var belief: ContextBelief?
     @Published var mostLikely: JointState?
     @Published var baselineState: JointState?
@@ -75,7 +76,7 @@ final class AppModel: ObservableObject {
     func stop() { motion.stop(); logger.stop(); player.stop(); refreshPlayer(); running = false }
 
     func skip() { player.skip(); refreshPlayer() }
-    func like() { player.like() }
+    func like() { player.like(); refreshPlayer() }
     func override(to mood: Mood) { player.override(to: mood); refreshPlayer() }
     func resetLearning() { player.resetLearning() }
 
@@ -91,5 +92,6 @@ final class AppModel: ObservableObject {
     private func refreshPlayer() {
         moodName = player.currentMood?.id.capitalized ?? "—"
         trackTitle = player.currentTitle
+        isLiked = player.isLiked
     }
 }

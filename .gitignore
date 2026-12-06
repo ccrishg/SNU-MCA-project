@@ -89,6 +89,15 @@ ios/Config/Signing.local.xcconfig
 .swiftpm/
 Package.resolved
 
+# ---------- Music (copyright) ----------
+# Only the Creative Commons tracks (Kevin MacLeod, named "<mood>__*.mp3") are
+# published. Any other audio dropped into the mood folders is copyright material
+# kept locally for the demo only and must NOT be committed. credits.csv is tracked.
+ios/ContextTunes/Resources/Music/**/*.mp3
+ios/ContextTunes/Resources/Music/**/*.m4a
+!ios/ContextTunes/Resources/Music/**/*__*.mp3
+!ios/ContextTunes/Resources/Music/**/*__*.m4a
+
 # ---------- Secrets ----------
 .env
 .env.local

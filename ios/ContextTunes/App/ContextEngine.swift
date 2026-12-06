@@ -68,12 +68,20 @@ final class ContextEngine: ObservableObject {
         let placeFeat = Features.place(components: placeComps)
 
         guard let aLogits = try? activity.predict(channels: a),
-              let pLogits = try? place.predict(channels: placeFeat) else { return }
+              let pLogitsRaw = try? place.predict(channels: placeFeat) else { return }
+
+        // Open-set rejection to "other". The place CNN was trained on 4 rooms only; its 5th output
+        // ("other") is a dead logit, so an unseen location would otherwise be forced into the closest
+        // trained class (typically parking). When the calibrated confidence over the 4 trained
+        // classes is too low (or the magnetometer is poorly calibrated), we rewrite the place logits
+        // to assert "other", so the HMM and the UI report "other" instead of a spurious room.
+        let pLogits = rejectToOtherIfUncertain(pLogitsRaw)
 
         let out = hmm.step(activityLogits: aLogits, placeLogits: pLogits)
         belief = out.belief
-        // S0 baseline: lookup table over the per-window argmax (activity, place).
-        let s0 = JointState(index: argmaxJoint(aLogits, pLogits))
+        // S0 baseline: lookup table over the per-window argmax (activity, place). It must stay the
+        // RAW CNN baseline from the paper, so it uses pLogitsRaw, not the open-set-rewritten logits.
+        let s0 = JointState(index: argmaxJoint(aLogits, pLogitsRaw))
         latest = ContextEvent(timestamp: buffer.last?.t ?? 0, belief: out.belief,
                               mostLikely: out.belief.mostLikely, shouldSwitch: out.shouldSwitch,
                               baselineState: s0)
@@ -82,6 +90,36 @@ final class ContextEngine: ObservableObject {
     private func argmaxJoint(_ aLogits: [Double], _ pLogits: [Double]) -> Int {
         let a = argmax(aLogits), p = argmax(pLogits)
         return a * Place.allCases.count + p
+    }
+
+    /// Open-set rejection thresholds. The place temperature (~0.92) sharpens the softmax, so a
+    /// trained room scores very high (>0.9) while an unseen place spreads the mass and/or leaves the
+    /// top two trained classes close together. We reject to "other" when EITHER the top trained
+    /// probability is below `placeOtherThreshold` OR the gap to the second trained class is small.
+    private let placeOtherThreshold = 0.80
+    private let placeOtherMargin = 0.25
+
+    /// If the calibrated place posterior is not confident enough in one of the four TRAINED classes
+    /// (library, lecture, cafeteria, parking), or the magnetometer is poorly calibrated, return a
+    /// logit vector that asserts "other". Otherwise return the logits unchanged.
+    ///
+    /// "other" (index 4) is a dead output of the CNN, so we cannot rely on the model to pick it. We
+    /// decide it here from the confidence over the trained classes, which is the open-set rejection
+    /// the paper's five-class place taxonomy implies.
+    private func rejectToOtherIfUncertain(_ placeLogits: [Double]) -> [Double] {
+        let otherIndex = Place.other.rawValue
+        let q = softmax(placeLogits, temperature: tempPlace)
+        // Probabilities of the trained classes only (exclude the dead "other" output), sorted desc.
+        let trained = q.enumerated().filter { $0.offset != otherIndex }.map(\.element).sorted(by: >)
+        let top = trained.first ?? 0
+        let second = trained.count > 1 ? trained[1] : 0
+        let uncertain = top < placeOtherThreshold || (top - second) < placeOtherMargin
+        guard uncertain || magneticAccuracyLow else { return placeLogits }
+        // Assert "other": a high logit on index 4, low elsewhere. The magnitude mirrors a confident
+        // softmax so the HMM emission treats it like any other confident class.
+        var forced = [Double](repeating: -10.0, count: placeLogits.count)
+        forced[otherIndex] = 10.0
+        return forced
     }
 
     /// Resample a per-sample vector series onto `n` points of a uniform `hz` grid over the window span.
